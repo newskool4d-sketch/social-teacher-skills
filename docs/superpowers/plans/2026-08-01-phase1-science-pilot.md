@@ -17,7 +17,7 @@
 - **교과서 출판사 중립** — 검정 교과서의 활동·지문·삽화·문항 재현 금지, 교사가 확언하지 않은 출판사명 언급 금지 (DESIGN §5-4).
 - **라이선스** — Apache-2.0 유지, 모든 파생 파일에 SPDX 헤더(Anthropic, PBC + Learning Commons + ko12-teacher-skills contributors), NOTICE 유지 (DESIGN §8).
 - **플러그인 이름은 `ko12-teacher-skills`, 스킬 이름은 `ko12-lesson-planning`** — 폴더명(`k12-teachers-skills`)은 바꾸지 않는다(이름은 plugin.json이 규정).
-- 경로 표기: bash 명령은 `/c/Users/22/...`, PowerShell·에디터 도구는 `c:\Users\22\...`. 저장소 루트 = `c:\Users\22\Desktop\Y-claude\k12-teachers-skills`. 원본 캐시 = `C:\Users\22\.claude\plugins\cache\k12-teacher-skills\k12-teacher-skills\0.6.0`.
+- 경로 표기: bash 명령은 `/c/Users/<user>/...`, PowerShell·에디터 도구는 `c:\Users\22\...`. 저장소 루트 = `c:\Users\22\Desktop\Y-claude\k12-teachers-skills`. 원본 캐시 = `C:\Users\22\.claude\plugins\cache\k12-teacher-skills\k12-teacher-skills\0.6.0`.
 - 확인된 환경 사실: PowerShell `python` = 3.12(python-docx 1.1.2 있음), Git Bash `python3` = 3.14(WindowsApps, python-docx 없음 — render_all.sh가 자체 pip 설치를 시도함). Task 2의 스모크 테스트가 이 경로를 검증한다.
 
 ---
@@ -34,7 +34,7 @@
 - [ ] **Step 1: git init + 기본 브랜치 확인**
 
 ```bash
-cd /c/Users/22/Desktop/Y-claude/k12-teachers-skills
+cd <upstream-repo>
 git init -b main
 ```
 
@@ -78,8 +78,8 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - [ ] **Step 1: 디렉터리 생성 + 원본 복사**
 
 ```bash
-cd /c/Users/22/Desktop/Y-claude/k12-teachers-skills
-SRC="/c/Users/22/.claude/plugins/cache/k12-teacher-skills/k12-teacher-skills/0.6.0/skills/k12-lesson-planning"
+cd <upstream-repo>
+SRC="<claude-plugin-cache>/k12-teacher-skills/k12-teacher-skills/0.6.0/skills/k12-lesson-planning"
 mkdir -p plugin/.claude-plugin plugin/skills/ko12-lesson-planning/references plugin/skills/ko12-lesson-planning/scripts
 cp "$SRC/SKILL.md" "$SRC/LICENSE" plugin/skills/ko12-lesson-planning/
 cp "$SRC/references/example_lesson.json" "$SRC/references/NOTICE" plugin/skills/ko12-lesson-planning/references/
@@ -121,7 +121,7 @@ cp "$SRC/references/NOTICE" NOTICE
 - [ ] **Step 4: 영어 원본으로 렌더 스모크 테스트 (치환 전 기준선 — 스크립트가 이 머신에서 도는지)**
 
 ```bash
-cd /c/Users/22/Desktop/Y-claude/k12-teachers-skills
+cd <upstream-repo>
 mkdir -p tests/smoke/out
 bash plugin/skills/ko12-lesson-planning/scripts/render_all.sh \
   plugin/skills/ko12-lesson-planning/references/example_lesson.json tests/smoke/out/en
@@ -252,7 +252,7 @@ if __name__ == "__main__":
 - [ ] **Step 3: 렌더 실행 → 검사 실행**
 
 ```bash
-cd /c/Users/22/Desktop/Y-claude/k12-teachers-skills
+cd <upstream-repo>
 bash plugin/skills/ko12-lesson-planning/scripts/render_all.sh tests/smoke/korean_lesson.json tests/smoke/out/ko
 python3 tests/smoke/check_docx.py tests/smoke/out/ko
 ```
@@ -457,7 +457,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - [ ] **Step 1: git mv + 경로 갱신**
 
 ```bash
-cd /c/Users/22/Desktop/Y-claude/k12-teachers-skills
+cd <upstream-repo>
 git mv curriculum-kr-mcp.md plugin/skills/ko12-lesson-planning/references/curriculum-kr-mcp.md
 git mv science.md plugin/skills/ko12-lesson-planning/references/science.md
 ```
@@ -529,7 +529,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - [ ] **Step 4: 렌더 + 자동 검증**
 
 ```bash
-cd /c/Users/22/Desktop/Y-claude/k12-teachers-skills
+cd <upstream-repo>
 bash plugin/skills/ko12-lesson-planning/scripts/render_all.sh pilot/middle-school/lesson.json pilot/middle-school/out
 python3 tests/smoke/check_docx.py pilot/middle-school/out
 ```

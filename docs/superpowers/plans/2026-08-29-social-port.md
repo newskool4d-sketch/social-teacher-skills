@@ -17,7 +17,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Global Constraints
 
-- 작업 사본: `C:/Users/홍주형/projects/social-teacher-skills` (origin = newskool4d-sketch 포크). 모든 경로는 이 저장소 루트 기준.
+- 작업 사본: `<repo>` (origin = newskool4d-sketch 포크). 모든 경로는 이 저장소 루트 기준.
 - 브랜치 `feat/social-port`에서만 작업. main 직접 커밋 금지. **push는 Task 12의 사용자 승인 후에만.**
 - 렌더러 6종(`check_hwpx_min.py`, `lesson_common.py`, `render_documents.py`, `render_lesson_html.py`, `render_lesson_hwpx.py`, `theme.css`) 로직 무수정. 예외는 Task 9의 메타 문자열 2곳뿐. 어떤 수정이든 **두 스킬 사본에 동일 적용** (CI `cmp` 게이트).
 - 파일 쓰기는 UTF-8 명시(`encoding='utf-8'`). 한글 경로 조작은 Python으로. Python 실행 시 `PYTHONIOENCODING=utf-8`.
@@ -40,7 +40,7 @@ SPDX-License-Identifier: Apache-2.0
 - [ ] **Step 1: 브랜치 생성 + 업스트림 자료 커밋**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills"
+cd "<repo>"
 git checkout -b feat/social-port
 ```
 
@@ -110,7 +110,7 @@ print(rpc("korean-elementary-learning-map-mcp", [
 - [ ] **Step 4: 실행 + 대표 성취기준 상세 조회**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && PYTHONIOENCODING=utf-8 python docs/superpowers/survey_social_map.py > /tmp/survey-raw.txt 2>&1; tail -5 /tmp/survey-raw.txt
+cd "<repo>" && PYTHONIOENCODING=utf-8 python docs/superpowers/survey_social_map.py > /tmp/survey-raw.txt 2>&1; tail -5 /tmp/survey-raw.txt
 ```
 
 결과에서 학교급별 대표 성취기준 코드를 1개씩 골라 `get_standard`로 전체 레코드(원문 verbatim 여부, `linkedTopics`, `sourceTextIncluded`)를 추가 조회한다 (같은 스크립트에 호출 추가). 초등 `get_prerequisites` 1건도 호출해 사회과 선수관계 edge 존재 여부를 확인한다.
@@ -188,7 +188,7 @@ git add docs/superpowers/ && git commit -m "feat: 사회과 학습맵 실측 조
 - [ ] **Step 2: 잔존 검사**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && grep -n "과학\|현상\|탐구 실험\|NGSS" plugin/skills/ko12-lesson-planning/references/social.md
+cd "<repo>" && grep -n "과학\|현상\|탐구 실험\|NGSS" plugin/skills/ko12-lesson-planning/references/social.md
 ```
 
 기대: "과학" 0건(비교 문맥 포함 금지), "현상"은 사회 현상 문맥만 허용(직접 확인). SPDX 헤더 4줄 + 원본 경로 주석(upstream social_studies.md + 과학판 science.md 이중 표기) 존재 확인.
@@ -227,7 +227,7 @@ git commit -m "feat: 수업 설계 사회과 레퍼런스 — C3 탐구 아크�
 - [ ] **Step 2: 잔존 검사 + R 규칙 무결성**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && grep -c "^### R" plugin/skills/ko12-lesson-differentiation/references/social.md && grep -n "과학\|현상 던지기\|변인" plugin/skills/ko12-lesson-differentiation/references/social.md
+cd "<repo>" && grep -c "^### R" plugin/skills/ko12-lesson-differentiation/references/social.md && grep -n "과학\|현상 던지기\|변인" plugin/skills/ko12-lesson-differentiation/references/social.md
 ```
 
 기대: R 절 정확히 8개, 과학 잔존 0건.
@@ -284,7 +284,7 @@ git commit -m "feat: 학습맵 호출 시퀀스 사회 절 — 실측 코드 형
 - [ ] **Step 3: 잔존 검사**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && grep -n "과학\|science.md\|광합성" plugin/skills/*/SKILL.md
+cd "<repo>" && grep -n "과학\|science.md\|광합성" plugin/skills/*/SKILL.md
 ```
 
 기대: 0건 (SPDX 주석의 원본 경로 표기만 예외 — 해당 줄은 `원본:` 접두 확인).
@@ -311,7 +311,7 @@ git add plugin/skills/*/SKILL.md && git commit -m "feat: SKILL.md 사회과 라�
 - [ ] **Step 2: 실패 확인**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && bash plugin/skills/ko12-lesson-planning/scripts/render_all.sh tests/smoke/korean_lesson.json /tmp/smoke-red && PYTHONIOENCODING=utf-8 python tests/smoke/check_hwpx.py /tmp/smoke-red
+cd "<repo>" && bash plugin/skills/ko12-lesson-planning/scripts/render_all.sh tests/smoke/korean_lesson.json /tmp/smoke-red && PYTHONIOENCODING=utf-8 python tests/smoke/check_hwpx.py /tmp/smoke-red
 ```
 
 기대: check_hwpx.py FAIL (기대 문자열 불일치).
@@ -357,7 +357,7 @@ git commit -m "feat: 스모크·워크드 예시를 사회과로 교체 — sour
 - [ ] **Step 4: 전수 렌더 + DoD + 품질 검사**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills"
+cd "<repo>"
 for p in elementary middle-school random-elementary high-integrated; do
   bash plugin/skills/ko12-lesson-planning/scripts/render_all.sh "pilot/$p/lesson.json" "/tmp/out-$p" && PYTHONIOENCODING=utf-8 python tests/check_lesson.py "pilot/$p/lesson.json" "/tmp/out-$p" || echo "FAIL $p"
 done
@@ -423,7 +423,7 @@ git commit -m "feat: 사회과 루브릭 이식 + 1차 실채점 — 결과는 e
 - [ ] **Step 2: 렌더러 메타 문자열** — `render_lesson_hwpx.py`의 `content="science-teacher-skills render_lesson_hwpx"` → `social-teacher-skills`, `application="science-teacher-skills"` → `social-teacher-skills`. **두 스킬 사본 모두 동일 수정** 후:
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && for f in check_hwpx_min.py lesson_common.py render_documents.py render_lesson_html.py render_lesson_hwpx.py theme.css; do cmp "plugin/skills/ko12-lesson-planning/scripts/$f" "plugin/skills/ko12-lesson-differentiation/scripts/$f" && echo "OK $f"; done
+cd "<repo>" && for f in check_hwpx_min.py lesson_common.py render_documents.py render_lesson_html.py render_lesson_hwpx.py theme.css; do cmp "plugin/skills/ko12-lesson-planning/scripts/$f" "plugin/skills/ko12-lesson-differentiation/scripts/$f" && echo "OK $f"; done
 ```
 
 - [ ] **Step 3: NOTICE 이중 계보** — 기존 Anthropic 표기 유지 + "이 저장소는 raphysicst-create/science-teacher-skills v0.3.0-preview.1 (Apache-2.0)의 사회과 이식판" 추가. references/NOTICE ×2 동일.
@@ -447,7 +447,7 @@ git add -A && git commit -m "feat: social-teacher-skills 리네이밍 — 매니
 - [ ] **Step 2: 잔존 스윕**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && grep -rn "science-teacher-skills\|과학 전용\|raphysicst" --include="*.md" --include="*.json" --include="*.py" --include="*.yml" . | grep -v "docs/upstream\|docs/superpowers\|NOTICE\|원본:\|계보\|evals/runs/2026-08-0"
+cd "<repo>" && grep -rn "science-teacher-skills\|과학 전용\|raphysicst" --include="*.md" --include="*.json" --include="*.py" --include="*.yml" . | grep -v "docs/upstream\|docs/superpowers\|NOTICE\|원본:\|계보\|evals/runs/2026-08-0"
 ```
 
 기대: 0건 (허용 예외: 업스트림 사본, 계획·조사 문서, NOTICE·SPDX 원본 표기, 과학판 시절 run 기록).
@@ -462,7 +462,7 @@ cd "C:/Users/홍주형/projects/social-teacher-skills" && grep -rn "science-teac
 - [ ] **Step 2: 승인 시**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && git push -u origin feat/social-port
+cd "<repo>" && git push -u origin feat/social-port
 ```
 
 main 병합 방식(직접 push vs PR)도 이때 함께 확인한다.

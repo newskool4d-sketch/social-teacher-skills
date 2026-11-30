@@ -16,6 +16,9 @@ Each rubric criterion represents a specific aspect of an LLM-generated classroom
 - **재집계.** `python evals/runs/aggregate.py <날짜>`는 집계를 화면에만 출력한다(`--write`를 줘야
   `summary.md`를 다시 쓴다). 판정 뒤에 루브릭에 추가된 항목은 '미판정'으로 세어 통과율에서 뺀다.
   `2026-08-06`은 지금은 없는 과학판 루브릭을 가리켜 재집계할 수 없다.
+- **과학판 기록.** `runs/2026-08-06`·`2026-08-08`·`2026-08-08-r5`·`2026-08-08-diff`는 사회과 이식
+  (2026-08-29) 이전의 과학판 채점이다. `elementary`·`middle-school`·`random-elementary` 같은 파일럿
+  이름이 지금의 사회과 파일럿과 같지만 가리키는 수업은 다르다(예: 과학 `[4과10-02]` vs 사회 `[4사09-01]`).
 
 ## Korean port (2026-08-03) — 1단계: 국가 교육과정 이식
 

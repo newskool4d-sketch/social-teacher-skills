@@ -40,7 +40,7 @@ SPDX-License-Identifier: Apache-2.0
 - [ ] **Step 1: 브랜치 생성**
 
 ```bash
-cd "C:/Users/홍주형/projects/social-teacher-skills" && git checkout main && git pull && git checkout -b feat/history-electives
+cd "<repo>" && git checkout main && git pull && git checkout -b feat/history-electives
 ```
 
 - [ ] **Step 2: post-merge 백로그 6건 일괄 정리** — v0.1 최종 리뷰에서 park된 항목(위 Modify 목록, 처분은 v0.1 ledger `.superpowers/sdd/2026-08-29-social-port/progress.md`의 해당 줄 참조). 전부 한 줄급: ① :236에 "(수록 자료가 2종 이상일 때)" ② 4,333→5,284(+실측 근거 표기) ③ 중 경고 첫 문장을 괄호 계산과 일치하게 ④ 지목 전용 2종 조합 시 학생 자료 섹션 처리 한 문장(자료 이름·출처만 표에 싣고 실물은 교사가 제시) ⑤ judge 프롬프트에 "(M2는 문서 판정 예외)" 괄호 ⑥ R5 앵커 행에 가드레일 역참조 반 줄. 수정 후 스모크 1회 렌더+체크.
