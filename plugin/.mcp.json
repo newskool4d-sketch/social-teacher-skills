@@ -2,11 +2,11 @@
   "mcpServers": {
     "curriculum-kr-secondary": {
       "command": "npx",
-      "args": ["-y", "korean-secondary-learning-map-mcp"]
+      "args": ["-y", "korean-secondary-learning-map-mcp@0.3.0"]
     },
     "curriculum-kr-elementary": {
       "command": "npx",
-      "args": ["-y", "korean-elementary-learning-map-mcp"]
+      "args": ["-y", "korean-elementary-learning-map-mcp@0.5.1"]
     }
   }
 }
