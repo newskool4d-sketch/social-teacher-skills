@@ -233,8 +233,16 @@ def _as_blocks(v) -> list[dict]:
         return [{"type": btype, **{k: v[k] for k in ("label", "text") if k in v}}]
     if isinstance(v, list) and v and all(_is_block(x) for x in v):
         return list(v)
+    if isinstance(v, list) and any(isinstance(x, (dict, list)) for x in v):
+        # 문자열과 블록이 섞인 목록 — 각각 제 모양으로 푼다 (repr로 찍지 않는다).
+        return [b for x in v for b in _as_blocks(x)]
     if isinstance(v, list):
-        return [{"type": "list", "items": [str(x) for x in v]}]
+        return [{"type": "list", "items": ["" if x is None else str(x) for x in v]}]
+    if isinstance(v, dict):
+        # text·items·type 어느 것도 없는 dict — 지면에 Python repr가 찍히는 대신 멈춘다.
+        raise ValueError("해석할 수 없는 값 — 블록(type), {label, text}, {items}, "
+                         "{teacher, student, stimulus} 중 하나여야 함 "
+                         f"(받은 키: {', '.join(sorted(str(k) for k in v)) or '(없음)'})")
     return [{"type": "paragraph", "text": str(v)}]
 
 
@@ -315,11 +323,14 @@ def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
     if key in _IDENTITY_KEYS:
         return [{"type": "paragraph", "text": str(val)}]
 
-    if isinstance(val, dict) and not _is_block(val) and (
-            "teacher" in val or "student" in val or "stimulus" in val):
-        out = _faceted(val, audience)
-    else:
-        out = _as_blocks(val)
+    try:
+        if isinstance(val, dict) and not _is_block(val) and (
+                "teacher" in val or "student" in val or "stimulus" in val):
+            out = _faceted(val, audience)
+        else:
+            out = _as_blocks(val)
+    except ValueError as e:
+        raise ValueError(f"shared[{key!r}]: {e}") from None
 
     # `{type: from_shared, key: p1, label: "1"}` — fold the label into the first text-bearing
     # block (scanning past leading diagram blocks, which have nothing to fold into) so a
@@ -346,19 +357,29 @@ def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
     return out
 
 
-def expand_blocks(blocks: list, shared: dict, audience: str = "teacher") -> list[dict]:
-    """Replace any from_shared blocks in a block list (recursing into columns and groups)."""
+def expand_blocks(blocks: list, shared: dict, audience: str = "teacher",
+                  _depth: int = 0) -> list[dict]:
+    """Replace any from_shared blocks in a block list (recursing into columns and groups,
+    and into shared values that themselves pull from shared)."""
+    if _depth > 8:
+        raise ValueError("from_shared가 서로를 끝없이 참조함 — shared 값 안의 from_shared를 확인")
     out: list[dict] = []
     for blk in blocks or []:
+        if not isinstance(blk, dict):
+            out.append(blk)  # 구조 검증이 위치와 함께 알린다
+            continue
         btype = blk.get("type")
         if btype == "from_shared":
-            out.extend(expand_from_shared(blk.get("key", ""), shared, audience, blk))
+            out.extend(expand_blocks(
+                expand_from_shared(blk.get("key", ""), shared, audience, blk),
+                shared, audience, _depth + 1))
         elif btype == "columns":
             out.append({"type": "columns",
-                        "left": expand_blocks(blk.get("left", []), shared, audience),
-                        "right": expand_blocks(blk.get("right", []), shared, audience)})
+                        "left": expand_blocks(blk.get("left", []), shared, audience, _depth),
+                        "right": expand_blocks(blk.get("right", []), shared, audience, _depth)})
         elif btype == "group":
-            out.append({**blk, "blocks": expand_blocks(blk.get("blocks", []), shared, audience)})
+            out.append({**blk, "blocks": expand_blocks(blk.get("blocks", []), shared,
+                                                       audience, _depth)})
         else:
             out.append(blk)
     return out
@@ -416,10 +437,15 @@ def expand_document(data: dict, audience: str = "teacher") -> dict:
     """Return a copy of a document dict with all from_shared blocks expanded."""
     shared = data.get("shared", {})
     doc = dict(data)
+    validate_structure(data)
     doc["sections"] = [
         {**s, "blocks": expand_blocks(s.get("blocks", []), shared, audience)}
         for s in data.get("sections", [])
     ]
+    # 확장 뒤에 검사한다 — 문서 고유 블록과 shared에서 끌어온 블록을 한 번에 본다.
+    for si, s in enumerate(doc["sections"], 1):
+        validate_blocks(s["blocks"], f"{_doc_name(data)} 섹션 {si}"
+                                     f"({str(s.get('heading') or '').strip() or '제목 없음'})")
     # Print-safety repair pass — post-expansion so it covers model prose AND shared content,
     # in every artifact and both output formats (HTML and HWPX render through here).
     doc["sections"] = [
@@ -479,6 +505,115 @@ CALLOUT_ALIASES = {
 def resolve_callout_kind(blk: dict) -> str:
     raw = str(blk.get("kind") or blk.get("role") or blk.get("style") or "student-task").lower()
     return raw if raw in CALLOUT_KINDS else CALLOUT_ALIASES.get(raw, "student-task")
+
+
+# ============================================================================
+# 구조 검증 — 오타 난 type·키, 잘못된 값 타입을 렌더 전에 잡는다. 모르는 블록을
+# 조용히 지우면 답란·자료가 빠진 학습지가 오류 없이 나간다; from_shared 키 오타와
+# 같은 등급의 실패이므로 같은 방식(ValueError → 렌더 중단)으로 다룬다.
+# ============================================================================
+
+BLOCK_TYPES = frozenset({
+    "paragraph", "labeled", "h1", "h2", "h3", "instructions", "list", "checklist",
+    "callout", "cards", "fill_in", "phase_header", "group", "workspace", "labeled_box",
+    "page_break", "table", "columns", "source_card", "fill_table", "number_line",
+}) | frozenset(ALIASES)
+
+# 타입별 필수 필드(별칭을 푼 정식 이름 기준). 안쪽 튜플은 "이 중 하나".
+_REQUIRED = {
+    "paragraph": (("text",),), "labeled": (("text",),), "instructions": (("text",),),
+    "h1": (("text",),), "h2": (("text",),), "h3": (("text",),),
+    "list": (("items",),), "checklist": (("items",),), "cards": (("items",),),
+    "callout": (("text", "body", "content", "label"),),
+    "phase_header": (("name",),), "group": (("blocks",),), "table": (("rows",),),
+    "columns": (("left", "right"),), "source_card": (("excerpt", "text"),),
+}
+_TEXT_KEYS = ("text", "label", "name", "title", "excerpt", "author", "date", "origin",
+              "body", "content")
+
+
+def _doc_name(data: dict) -> str:
+    return f"문서 {str(data.get('id') or data.get('title') or '(id 없음)')!r}"
+
+
+def _is_scalar(v) -> bool:
+    return v is None or isinstance(v, (str, int, float))
+
+
+def validate_structure(data: dict) -> None:
+    """문서의 뼈대 — sections[]와 각 섹션의 blocks[]."""
+    name = _doc_name(data)
+    sections = data.get("sections")
+    if not isinstance(sections, list) or not sections:
+        hint = " ('section'이 아니라 'sections')" if "section" in data else ""
+        raise ValueError(f"{name}: sections는 비어 있지 않은 목록이어야 함{hint}")
+    for si, s in enumerate(sections, 1):
+        if not isinstance(s, dict):
+            raise ValueError(f"{name} 섹션 {si}: 객체여야 함 (받은 값: {type(s).__name__})")
+        if not isinstance(s.get("blocks"), list):
+            hint = " ('block'이 아니라 'blocks')" if "block" in s else ""
+            raise ValueError(f"{name} 섹션 {si}: blocks는 목록이어야 함{hint}")
+        if not _is_scalar(s.get("heading")):
+            raise ValueError(f"{name} 섹션 {si}: heading은 문자열이어야 함")
+
+
+def validate_blocks(blocks, where: str) -> None:
+    """확장이 끝난 블록 목록을 재귀 검사한다. 위반은 위치와 함께 ValueError."""
+    if not isinstance(blocks, list):
+        raise ValueError(f"{where}: 블록 목록이어야 함 (받은 값: {type(blocks).__name__})")
+    for bi, blk in enumerate(blocks, 1):
+        at = f"{where} 블록 {bi}"
+        if not isinstance(blk, dict):
+            raise ValueError(f"{at}: 블록은 객체여야 함 (받은 값: {type(blk).__name__})")
+        raw = blk.get("type")
+        if raw is None:
+            raise ValueError(f"{at}: type이 없음 (받은 키: {', '.join(sorted(blk))})")
+        if raw == "from_shared":
+            raise ValueError(f"{at}: from_shared가 확장되지 않음")
+        if raw not in BLOCK_TYPES:
+            raise ValueError(f"{at}: 알 수 없는 type {raw!r} — 쓸 수 있는 type: "
+                             f"{', '.join(sorted(BLOCK_TYPES))}, from_shared")
+        t = ALIASES.get(raw, raw)
+        if raw != "frame_bank":
+            for alts in _REQUIRED.get(t, ()):
+                if not any(k in blk for k in alts):
+                    raise ValueError(f"{at} ({raw}): 필수 필드 없음 — {' 또는 '.join(alts)} "
+                                     f"(받은 키: {', '.join(sorted(blk))})")
+        for k in _TEXT_KEYS:
+            if not _is_scalar(blk.get(k)):
+                raise ValueError(f"{at} ({raw}): {k}는 문자열이어야 함 "
+                                 f"(받은 값: {type(blk[k]).__name__})")
+        if t == "callout":
+            kind = blk.get("kind") or blk.get("role") or blk.get("style")
+            if kind is not None and str(kind).lower() not in CALLOUT_KINDS \
+                    and str(kind).lower() not in CALLOUT_ALIASES:
+                raise ValueError(f"{at} (callout): 알 수 없는 kind {kind!r} — "
+                                 f"{', '.join(CALLOUT_KINDS)}")
+        if "items" in blk and t in ("list", "checklist", "cards"):
+            items = blk["items"]
+            if not isinstance(items, list):
+                raise ValueError(f"{at} ({raw}): items는 목록이어야 함 "
+                                 f"(받은 값: {type(items).__name__})")
+            for ii, it in enumerate(items, 1):
+                ok = _is_scalar(it) or (t == "cards" and isinstance(it, dict) and all(
+                    _is_scalar(it.get(k)) for k in ("title", "text")))
+                if not ok:
+                    raise ValueError(f"{at} ({raw}) 항목 {ii}: 문자열이어야 함 "
+                                     f"(받은 값: {type(it).__name__})")
+        if t in ("table", "fill_table") and isinstance(blk.get("rows"), list):
+            for ri, r in enumerate(blk["rows"], 1):
+                cells = r if isinstance(r, list) else list(r.values()) \
+                    if isinstance(r, dict) else [r]
+                if not all(_is_scalar(c) for c in cells):
+                    raise ValueError(f"{at} ({raw}) 행 {ri}: 칸은 문자열이어야 함")
+        if t in ("table", "fill_table") and isinstance(blk.get("headers"), list) \
+                and not all(_is_scalar(h) for h in blk["headers"]):
+            raise ValueError(f"{at} ({raw}): headers의 각 칸은 문자열이어야 함")
+        if t == "group":
+            validate_blocks(blk.get("blocks"), at)
+        if t == "columns":
+            for side in ("left", "right"):
+                validate_blocks(blk.get(side, []), f"{at} {side}")
 
 
 class Theme:
@@ -600,7 +735,8 @@ def workspace_height(blk: dict, theme: Theme) -> float:
 def label_text(blk: dict) -> str:
     """Normalized label string — strips a trailing colon so renderers can add their own
     consistently without doubling it."""
-    return str(blk.get("label", "")).rstrip(":")
+    label = blk.get("label")
+    return "" if label is None else str(label).rstrip(":")
 
 
 def label_sep(label: str) -> str:
@@ -624,7 +760,7 @@ def strip_control(text: str) -> str:
 
 def normalize_text(text) -> str:
     """Format-agnostic text fixups applied before any inline-markdown parse."""
-    t = strip_control(str(text))
+    t = strip_control("" if text is None else str(text))
     t = re.sub(r"(?<!_)_{3,9}(?!_)", "______", t)
     t = re.sub(r"\s+\|\s+", " · ", t)
     return t
@@ -665,9 +801,9 @@ def coerce_rows(rows) -> list[list]:
     out: list[list] = []
     for r in rows or []:
         if isinstance(r, list):
-            out.append(r)
+            out.append(["" if c is None else c for c in r])
         elif isinstance(r, dict):
-            out.append(list(r.values()))
+            out.append(["" if c is None else c for c in r.values()])
         elif r is None:
             out.append([])
         else:
@@ -680,7 +816,7 @@ def coerce_headers(headers) -> list:
     row a model meant — split it; a dict's values are its labels; any other non-list
     becomes a single header."""
     if isinstance(headers, list):
-        return headers
+        return ["" if h is None else h for h in headers]
     if not headers:
         return []
     if isinstance(headers, dict):

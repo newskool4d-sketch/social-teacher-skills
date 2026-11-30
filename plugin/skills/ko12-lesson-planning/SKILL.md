@@ -95,7 +95,11 @@ Teacher language only — name what the teacher is getting, never tool names, fi
 3. **Connector.** Check whether the Korean curriculum learning-map MCP tools (e.g.
    `search_standards`, `get_standard` — servers `curriculum-kr-secondary` /
    `curriculum-kr-elementary`) are available in this conversation. This decides which path
-   Step 2 takes. The skill is fully functional without them.
+   Step 2 takes. The skill is fully functional without them. **Check the server this
+   lesson's school level needs, not "any server":** the two servers are separate graphs
+   (elementary for 초등 `[4사…]`·`[6사…]`, secondary for 중·고). If only the other server is
+   connected, this lesson takes the *not connected* path — never query a 초등 standard on
+   the secondary server or the reverse.
 
 ---
 
@@ -120,8 +124,22 @@ history lesson — call BEFORE drafting; not calling when connected is a critica
 Extract only what each call specifies, then proceed directly to Step 3 — do not summarize
 findings in chat.
 
-**If not connected:** draft from best knowledge and add this footer to the lesson plan:
-*"한국 교육과정 학습맵 미연결 상태에서 생성됨. 성취기준 표현과 예상되는 학생 생각은 일반적 모범 사례 기준."*
+**If not connected** (no learning-map server for this lesson's school level, or the calls
+error out): draft from best knowledge, and treat the standard itself as **unverified** —
+a standard code and sentence recalled from memory are not an official quotation, and the
+target-standard callout prints whatever `shared` holds.
+
+- If the teacher pasted the standard's code or sentence, use exactly what they gave.
+- Otherwise write `shared.standard_text` as `(미확인 — 공식 원문 아님) <성취기준 요지>` and
+  end `shared.standard_code` with ` (미확인)` (or leave the code empty when you are not
+  confident of it). Never present a recalled sentence as the 공식 원문, and do not let a
+  subject file's "공식 원문 verbatim" rule override this — that rule applies only to text
+  returned by the learning map or supplied by the teacher.
+- Add this footer to the lesson plan:
+  *"한국 교육과정 학습맵 미연결 상태에서 생성됨. 성취기준 코드와 문장은 공식 원문과 대조하지 않았습니다 — 국가교육과정정보센터(NCIC)에서 확인한 뒤 사용하세요. 예상되는 학생 생각은 일반적 모범 사례 기준."*
+- In the chat delivery, say in one line that the standard is unverified and that pasting
+  the official sentence lets you fix it.
+
 Do not invent citations or attribute content to curriculum materials you have not seen.
 
 ---
@@ -457,8 +475,13 @@ teacher together — attach the lesson plan last so it lands on top (chat surfac
 newest-first). If there is no `student_materials` document, say so plainly ("이 수업은 구두
 활동 중심이라 학생 유인물이 없어요 — 학생들은 …로 활동합니다"). If the script errors, fix
 `lesson.json` as the error message says (malformed JSON, a `from_shared` key not
-registered in `shared`, an `audience` other than teacher/student, or duplicate document ids)
-and rerun. If file generation fails
+registered in `shared`, an `audience` other than teacher/student, duplicate document ids,
+a block `type` or callout `kind` outside the schema, a missing required field such as
+`text`/`items`/`rows`, a misspelled `sections`/`blocks` key, or an object where a string
+belongs — the message names the document, section and block) and rerun. The script writes
+no file until every document passes this check, so a failed run never leaves a partial
+package. A block type the schema does not list is an error, not a hint: use only the
+types in the schema below. If file generation fails
 entirely, say so clearly — do not silently fall back to a chat-only delivery.
 
 ### 5c. The satisfaction ask + iteration options (every output turn)

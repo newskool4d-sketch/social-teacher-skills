@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: 2026 social-teacher-skills contributors
+# SPDX-License-Identifier: Apache-2.0
+"""렌더러 구조 검증 회귀 검사.
+
+사용: python tests/check_render_guard.py   (저장소 루트에서)
+
+오타 난 블록 type·키, 잘못된 값 타입이 든 lesson.json은 파일을 하나도 쓰지 않고
+`error:`로 멈춰야 한다 — 예전에는 해당 블록이 종료코드 0으로 조용히 사라져 답란·자료가
+빠진 학습지가 나갔다. null 값과 문자열·블록 혼합 목록은 'None'이나 Python 표현을 찍지
+않고 렌더되어야 한다. 표준 라이브러리 전용.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / "plugin/skills/ko12-lesson-planning/scripts"
+BASE = json.loads((ROOT / "plugin/skills/ko12-lesson-planning/references/example_lesson.json")
+                  .read_text(encoding="utf-8"))
+
+
+def run(tmp: Path, name: str, mutate, fmt: str = "txt,html"):
+    data = copy.deepcopy(BASE)
+    mutate(data)
+    src = tmp / f"{name}.json"
+    src.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    out = tmp / name
+    # render_all.sh가 부르는 것과 같은 명령을 직접 부른다.
+    cmd = ([sys.executable, str(SCRIPTS / "render_lesson_hwpx.py"), str(src),
+            "--outdir", str(out)] if fmt == "hwpx" else
+           [sys.executable, str(SCRIPTS / "render_documents.py"), str(src),
+            "--outdir", str(out), "--formats", fmt])
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                       env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    files = sorted(p.name for p in out.glob("*.*")) if out.exists() else []
+    read = lambda ext: "".join(p.read_text(encoding="utf-8") for p in out.glob(f"*.{ext}"))
+    err = (r.stderr.strip().splitlines() or [""])[-1]
+    return r.returncode, err, files, read("txt"), read("html")
+
+
+def blocks(d):
+    return d["documents"][0]["sections"][0]["blocks"]
+
+
+def add(blk):
+    return lambda d: blocks(d).append(blk)
+
+
+def shared_ref(value):
+    def mutate(d):
+        d["shared"]["zz"] = value
+        blocks(d).append({"type": "from_shared", "key": "zz"})
+    return mutate
+
+
+def rename(level: str, old: str, new: str):
+    def mutate(d):
+        target = d["documents"][0] if level == "doc" else d["documents"][0]["sections"][0]
+        target[new] = target.pop(old)
+    return mutate
+
+
+MUST_FAIL = {
+    "unknown_type_tabel": add({"type": "tabel", "headers": ["가"], "rows": [["핵심 자료"]]}),
+    "unknown_type_timeline": add({"type": "timeline"}),
+    "answer_box_typo": add({"type": "answerbox", "height_pt": 100}),
+    "quote_content": add({"type": "quote", "content": "인용문"}),
+    "paragraph_field_typo": add({"type": "paragraph", "txt": "오타"}),
+    "sections_key_typo": rename("doc", "sections", "section"),
+    "blocks_key_typo": rename("section", "blocks", "block"),
+    "text_is_list": add({"type": "paragraph", "text": ["줄1", "줄2"]}),
+    "item_is_dict": add({"type": "list", "items": [{"text": "항목"}]}),
+    "cell_is_dict": add({"type": "table", "rows": [[{"a": 1}]]}),
+    "shared_unparsable_dict": shared_ref({"prompt": "질문"}),
+    "shared_typed_facet": shared_ref({"type": "task", "teacher": "교사", "student": "학생"}),
+    "callout_kind_typo": add({"type": "callout", "kind": "studnet-task", "text": "본문"}),
+    "block_without_type": add({"text": "타입 없음"}),
+    "hwpx_unknown_type": add({"type": "image", "caption": "그림"}),
+}
+
+
+def tolerated(d):
+    blocks(d).extend([
+        {"type": "paragraph", "text": None},
+        {"type": "labeled", "label": None, "text": "본문ZZ1"},
+        {"type": "table", "headers": ["가", None], "rows": [["값ZZ2", None]]},
+    ])
+    d["shared"]["zmix"] = ["지도를 보고 답하시오ZZ3.", {"type": "workspace"}]
+    d["shared"]["znest"] = [{"type": "paragraph", "text": "앞ZZ4"},
+                            {"type": "from_shared", "key": "zmix"}]
+    blocks(d).append({"type": "from_shared", "key": "znest"})
+
+
+def main() -> int:
+    fails = 0
+    with tempfile.TemporaryDirectory(prefix="render_guard_") as t:
+        tmp = Path(t)
+        for name, mutate in MUST_FAIL.items():
+            fmt = "hwpx" if name.startswith("hwpx_") else "txt,html"
+            rc, err, files, _, _ = run(tmp, name, mutate, fmt)
+            ok = rc != 0 and not files and err.startswith("error:")
+            fails += not ok
+            print(f"[{'PASS' if ok else 'FAIL'}] {name}: rc={rc} files={len(files)} {err[:110]}")
+
+        rc, err, _, text, html = run(tmp, "tolerated", tolerated)
+        checks = {
+            "렌더 성공": rc == 0,
+            "txt에 None 없음": "None" not in text,
+            "html에 None 없음": ">None<" not in html and "None:" not in html,
+            "Python 표현 없음": "{'" not in text and "&#x27;type&#x27;" not in html,
+            "내용 4건 모두 출력": all(f"ZZ{i}" in text for i in (1, 2, 3, 4)),
+        }
+        for label, ok in checks.items():
+            fails += not ok
+            print(f"[{'PASS' if ok else 'FAIL'}] tolerated: {label}" + ("" if ok else f" {err}"))
+    print(f"\n{len(MUST_FAIL) + len(checks)}건 검사, FAIL {fails}건")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
