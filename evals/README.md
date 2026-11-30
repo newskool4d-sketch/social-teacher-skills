@@ -5,6 +5,18 @@ The goal is AI-generated instructional materials that are explainable and able t
 
 Each rubric criterion represents a specific aspect of an LLM-generated classroom artifact and is designed to be leveraged in LLM-as-judge prompts, though they can also be applied by human evaluators or adapted for deterministic scoring. We publish them openly so that other developers, researchers, and AI-in-education practitioners can inspect our standards, reuse them, and help improve them. This is a living framework: the criteria here are grounded in extensive literature review and expert input, and we intend to revise them as the field learns more and receives feedback.
 
+## 현재 수치를 읽는 법 (2026-11-30)
+
+- **채점 대상.** `runs/`의 실채점은 저장소에 커밋된 파일럿 JSON을 렌더한 산출물에 대한 판정이다.
+  스킬을 실제 대화로 실행한 산출물이 아니며, 판정한 시점(v0.2) 이후의 지시문·렌더러 변경은
+  반영돼 있지 않다. v0.3.0과 그 뒤 변경분은 다시 채점하지 않았다.
+- **판정자.** 판정은 저작과 같은 계열의 모델이 1회 수행했고, 교사·교과 전문가의 이중 채점은
+  없었다. 파일럿 JSON은 일부 루브릭 항목보다 먼저 만들어졌다.
+- **HWPX 시각 루브릭.** 한글·PDF 실측 없이 구조 근거로 내린 판정이 섞여 있다.
+- **재집계.** `python evals/runs/aggregate.py <날짜>`는 집계를 화면에만 출력한다(`--write`를 줘야
+  `summary.md`를 다시 쓴다). 판정 뒤에 루브릭에 추가된 항목은 '미판정'으로 세어 통과율에서 뺀다.
+  `2026-08-06`은 지금은 없는 과학판 루브릭을 가리켜 재집계할 수 없다.
+
 ## Korean port (2026-08-03) — 1단계: 국가 교육과정 이식
 
 These rubrics are a port of the upstream `k12-teacher-skills` evals to the Korean 2022 revised national curriculum. The P/R/O/M framework, IDs, and the great majority of criteria are unchanged — what changed is every place where a criterion encoded a US-specific assumption and would therefore have scored a correct Korean output as a failure. This stage was scored against science lessons; the subject move to 사회 is the second stage, recorded below.
