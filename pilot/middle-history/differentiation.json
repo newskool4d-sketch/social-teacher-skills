@@ -42,6 +42,16 @@
         ["1995", "「5·18민주화운동등에관한특별법」 제정 — 사료 나"]
       ]
     },
+    "timeline_student": {
+      "type": "table",
+      "headers": ["연도", "사건"],
+      "rows": [
+        ["1960", "4·19 혁명"],
+        ["1980", "5·18 민주화 운동 / 같은 해 10월 헌법 개정 — 사료 가의 앞 문장"],
+        ["1987", "6월 민주 항쟁 / 같은 해 10월 헌법 개정 — 사료 가의 뒤 문장"],
+        ["1995", "「5·18민주화운동등에관한특별법」 제정 — 사료 나"]
+      ]
+    },
 
     "source_pair_rationale": {
       "type": "labeled",
@@ -376,7 +386,7 @@
           "blocks": [
             { "type": "from_shared", "key": "source_a" },
             { "type": "from_shared", "key": "source_b" },
-            { "type": "from_shared", "key": "timeline" }
+            { "type": "from_shared", "key": "timeline_student" }
           ]
         },
         {
@@ -468,7 +478,7 @@
           "blocks": [
             { "type": "from_shared", "key": "source_a" },
             { "type": "from_shared", "key": "source_b" },
-            { "type": "from_shared", "key": "timeline" }
+            { "type": "from_shared", "key": "timeline_student" }
           ]
         },
         {
@@ -546,7 +556,7 @@
           "blocks": [
             { "type": "from_shared", "key": "source_a" },
             { "type": "from_shared", "key": "source_b" },
-            { "type": "from_shared", "key": "timeline" }
+            { "type": "from_shared", "key": "timeline_student" }
           ]
         },
         {

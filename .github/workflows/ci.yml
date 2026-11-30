@@ -67,12 +67,38 @@ jobs:
               --ground-truth "pilot/$p/ground-truth.md"
           done
 
-      - name: 파일럿 차별화 렌더 (5종)
+      # 차별화 DoD는 구조와 정합만 본다(문서 4종·공유 과제·같은 출발점·시간·교사용 노출·성취기준 일치).
+      - name: 파일럿 차별화 렌더 + DoD (5종)
         run: |
           for p in elementary middle-school random-elementary middle-history \
                    elective-world-history; do
             bash plugin/skills/ko12-lesson-differentiation/scripts/render_all.sh \
               "pilot/$p/differentiation.json" "/tmp/diff-$p" html,txt,md,hwpx
+            python tests/check_differentiation.py "pilot/$p/differentiation.json" \
+              "/tmp/diff-$p" --lesson "pilot/$p/lesson.json"
+          done
+
+      # 설정 파일이 유효한 JSON인지, 플러그인 버전이 CHANGELOG 최신 릴리스와 같은지.
+      - name: 플러그인 설정·버전 정합
+        run: |
+          for f in plugin/.mcp.json plugin/.claude-plugin/plugin.json \
+                   .claude-plugin/marketplace.json; do
+            python -m json.tool "$f" > /dev/null
+          done
+          python - <<'PY'
+          import json, re
+          version = json.load(open("plugin/.claude-plugin/plugin.json", encoding="utf-8"))["version"]
+          heads = re.findall(r"^## \[([^\]]+)\]", open("CHANGELOG.md", encoding="utf-8").read(), re.M)
+          latest = next(h for h in heads if h.lower() != "unreleased")
+          assert version == latest, f"plugin.json {version} != CHANGELOG {latest}"
+          print("version ok:", version)
+          PY
+
+      # 집계 도구가 모든 실행 기록을 읽을 수 있는지(과학판 루브릭을 가리키는 2026-08-06 제외).
+      - name: evals 집계 도구 스모크
+        run: |
+          for r in 2026-08-08 2026-08-08-diff 2026-08-08-r5 2026-08-30 2026-08-30-v02; do
+            python evals/runs/aggregate.py "$r" > /dev/null
           done
 
       # 기본 형식(html·txt·md)만 요청하면 hwpx를 만들지 않아야 하고, 문서마다 세 형식이 다 있어야 한다.

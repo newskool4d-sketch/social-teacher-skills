@@ -26,6 +26,7 @@ import argparse
 import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -120,7 +121,12 @@ def resave(files: list[Path]) -> dict[Path, str]:
             if errs:
                 status[f] = "한글 산출물 게이트 실패: " + "; ".join(errs)
                 continue
-            os.replace(out, f)
+            try:
+                # os.replace는 드라이브가 다르면 실패한다(임시 폴더는 %TEMP%, 출력은 다른 볼륨일 수 있다).
+                shutil.move(str(out), str(f))
+            except OSError as e:
+                status[f] = f"한글 산출물 이동 실패: {e}"
+                continue
             status[f] = ""
     return status
 

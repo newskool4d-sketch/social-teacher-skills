@@ -12,6 +12,7 @@ content is written once and can never drift between artifacts.
 from __future__ import annotations
 
 import re
+import sys
 
 # ---- render-time print-safety repair ---------------------------------------------------
 # Markdown pipe tables drawn inside prose fields print as literal '|' rows — a failure
@@ -196,6 +197,9 @@ def _repair_pipe_tables(blk: dict) -> list[dict]:
                 j += 1
             if sum(1 for k in range(i, j) if not _SEP_LINE.match(lines[k])) >= 2:
                 flush()
+                if first and blk.get("label"):
+                    # 본문이 표로 시작해도 label(과 callout 틀)은 남긴다.
+                    out.append(dict(blk, text=""))
                 rows = _parse_pipe_rows(lines[i:j])
                 out.append({"type": "table", "headers": rows[0],
                             "rows": rows[1:] or [[""] * len(rows[0])]})
@@ -657,8 +661,14 @@ def grade_number(data: dict):
             continue
         if s.startswith("k") or "kind" in s:
             return 0
+        if "grade" not in s:
+            # 한국식 표기 — "중학교 2학년"·"고1"의 첫 숫자를 그대로 읽으면 초등 저학년
+            # 프로필(큰 답란·괘선)로 렌더된다. 학교급을 더해 1–12로 옮긴다.
+            km = re.search(r"(초등학교|초등|초|중학교|중|고등학교|고)\s*(\d)\s*(?:학년)?", s)
+            if km:
+                return {"초": 0, "중": 6, "고": 9}[km.group(1)[0]] + int(km.group(2))
         m = re.search(r"\d{1,2}", s)
-        if m:
+        if m and int(m.group(0)) <= 12:   # "2022 개정 …"의 20 같은 값은 학년이 아니다
             return int(m.group(0))
     for which, src in (("eyebrow", data.get("eyebrow")), ("meta", meta_text(data.get("meta")))):
         s = str(src or "").lower()
@@ -749,11 +759,12 @@ def label_sep(label: str) -> str:
     return "." if re.fullmatch(r"\d+[a-z]?", s, re.IGNORECASE) else ":"
 
 
-_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff\ud800-\udfff]")
 
 
 def strip_control(text: str) -> str:
-    """XML 1.0이 금지하는 C0 제어문자를 지운다 — \\x0b(수동 줄바꿈)는 줄바꿈으로 살린다.
+    """XML 1.0이 금지하는 C0 제어문자·U+FFFE/U+FFFF·짝 없는 서러게이트를 지운다 —
+    \\x0b(수동 줄바꿈)는 줄바꿈으로 살린다.
     교과서·한글 문서에서 복사한 텍스트에 섞여 들어와 HWPX XML을 깨뜨린다."""
     return _CONTROL.sub("", text.replace("\x0b", "\n"))
 
@@ -848,6 +859,23 @@ def table_row_height(blk: dict, theme: Theme, *, full_blank: bool) -> float:
     return explicit or 36.0
 
 
+def _str_list(v) -> list[str]:
+    """목록 자리에 문자열 하나가 와도 글자 단위로 쪼개지 않는다."""
+    if isinstance(v, (list, tuple)):
+        return [str(x) for x in v if x is not None]
+    return [str(v)]
+
+
+def utf8_stdio() -> None:
+    """Windows 콘솔·파이프(cp949)에서도 한국어 메시지가 깨지거나, 다 쓴 뒤 print에서
+    UnicodeEncodeError로 실패 처리되지 않게 표준 출력을 UTF-8로 고정한다."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def preamble_blocks(data: dict) -> list[dict]:
     """Top-level standard / prerequisite / practices blocks rendered between the header
     and the first section. Shared by both formats so the preamble can never drift."""
@@ -862,7 +890,7 @@ def preamble_blocks(data: dict) -> list[dict]:
                        "text": data["prerequisite_standard"]})
     if data.get("smps"):
         blocks.append({"type": "labeled", "label": "수학적 실천",
-                       "text": "; ".join(data["smps"])})
+                       "text": "; ".join(_str_list(data["smps"]))})
     return blocks
 
 
@@ -873,7 +901,7 @@ def build_header(data: dict) -> dict:
         bits = [data.get("standard_code"), data.get("grade"), data.get("duration"),
                 data.get("curriculum")]
         if data.get("materials"):
-            bits.append("준비물: " + ", ".join(data["materials"]))
+            bits.append("준비물: " + ", ".join(_str_list(data["materials"])))
         meta = " · ".join(str(b) for b in bits if b)
     name_line = ""
     if meta and data.get("audience") == "student" and re.search(r"name\s*:|이름\s*:", meta, re.I):

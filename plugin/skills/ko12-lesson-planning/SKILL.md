@@ -100,6 +100,11 @@ Teacher language only — name what the teacher is getting, never tool names, fi
    (elementary for 초등 `[4사…]`·`[6사…]`, secondary for 중·고). If only the other server is
    connected, this lesson takes the *not connected* path — never query a 초등 standard on
    the secondary server or the reverse.
+4. **Curriculum version.** This skill covers the 2022 revised curriculum only. If the request
+   names the 2015 curriculum, a 2015-only subject, or a code in the 2015 format (e.g.
+   `[9사05-01]`, `[10통사01-01]`), say so before drafting and ask whether to (a) design to the
+   matching 2022 standard or (b) design without quoting a standard. Never map an old code to a
+   new one silently.
 
 ---
 
@@ -229,8 +234,8 @@ in `shared` under a key you choose and pulled into each document with
 Never write layout code, never re-type lesson content into another format, and never edit a
 generated document directly — every change goes into `lesson.json` and is re-rendered
 (re-rendering is instant). **Do not open, cat, head, or grep the renderer scripts** — their
-behavior is fully specified by the commands and output paths in §5a–5d, and
-`references/example_lesson.json` is the complete schema. Reading script source tells you
+behavior is fully specified by the commands and output paths in §5a–5d, and the schema in
+§5a is complete (`references/example_lesson.json` shows it filled in). Reading script source tells you
 nothing this file doesn't already state.
 
 **Plain language with the teacher.** The machinery above is invisible to the teacher: never
@@ -242,7 +247,9 @@ applies to every turn: presenting artifacts, the satisfaction ask, revision summ
 error messages (if generation fails, say the documents couldn't be created — not that a
 script or JSON failed).
 
-**Density rules — hard requirements for every document.** Every document is clear, brief,
+**Density rules — defaults for every document.** A source excerpt, an interpretation or
+data table whose cells carry evidence, and an answer key may run past the word counts below
+when the content needs it; everything else follows them. Every document is clear, brief,
 and easy to skim. Include what a teacher needs to teach it; leave out what merely
 demonstrates rigor. Headings use sentence case. Structure beats prose:
 
@@ -373,8 +380,18 @@ Include at minimum:
   page.** A K-2 phonics or oral lesson may have none; a source-heavy lesson may have this AND
   a separate `id: "source_packet"`. The subject file's *Student page layout* gives the
   default skeleton; adapt it to the lesson. If the teacher asked for leveled/tiered student
-  materials, label them 가 모둠 / 나 모둠 / 다 모둠 (가 = 기초, 나 = 보통, 다 = 심화) — level
-  wording stays in the teacher-facing documents.
+  materials: use ids `worksheet_group_a` / `worksheet_group_b` / `worksheet_group_c`, titled
+  가 모둠 / 나 모둠 / 다 모둠; which group is which level is stated only in teacher-facing
+  documents (default 가 = 기초, 나 = 보통, 다 = 심화 — not fixed; follow the teacher if they
+  want another mapping). Register every task all groups share once in `shared` as `t1`, `t2`,
+  … and pull each into every worksheet and the lesson plan — the render stops when the
+  worksheets reference different `tN` sets or none. Student pages carry no level words
+  (수준·기초·심화·스캐폴드) and no labels on supports ("도움 있음", "필요하면 쓰세요").
+  Never assign a group by disability, language background, or family circumstance — only by
+  learning evidence from this unit. Never write a student's name, student number, diagnosis,
+  IEP text, or family background into any document, working file, or chat — describe only the
+  support needed ("한국어 어휘 지원이 필요한 학생 2명"), and if the teacher gave names or
+  diagnoses, say once that they were left out.
 
 Inside any document, pull registered content with `{"type": "from_shared", "key": "…"}` —
 the same key on two pages renders the same content (faceted by audience). Adding
@@ -393,16 +410,18 @@ shared:
                       | block | block[]
                       | {teacher: …, student: … or null, stimulus?: block[]}
   (only `standard` is special — it assembles standard_code+standard_text)
-documents[]: {id, audience: teacher|student, eyebrow, title, meta?, theme?,
-              sections[]: {heading, color?, blocks[]}}
+documents[]: {id, audience: teacher|student (required — a missing one stops the render),
+              eyebrow, title, meta?, theme?, sections[]: {heading, color?, blocks[]}}
 block types:
-  {type: from_shared, key}
+  {type: from_shared, key, label?}
+  {type: instructions, text}
   {type: paragraph, text} | {type: labeled, label, text}
   {type: callout, kind: special|student-task|teacher-note|student-note, label, text}
   {type: h2|h3, text} | {type: list, label?, ordered?, items[]}
   {type: phase_header, name, minutes} | {type: cards, items[{title, text}]}
-  {type: table|data_table, headers[]?, rows[[]]}
-  {type: fill_table, headers[], blank_rows: int, row_height_pt?}
+  {type: table|data_table, headers[]?, rows[[]], display?: large}
+  {type: fill_table, headers[], blank_rows?: int, rows?: row[] (a row with text is a
+   worked example, [] a blank row), row_height_pt?}
   {type: number_line, min, max, ticks?, marks[]?}
   {type: source_card, title, author?, date?, origin?, excerpt}
   {type: answer_box, height_pt?, ruled?} | {type: page_break}
@@ -410,7 +429,8 @@ block types:
 ```
 
 `references/example_lesson.json` is a filled-in worked example. Keep writing tight; no emoji
-in JSON content. The density rules above are hard requirements for every text field.
+in JSON content. The density rules above apply to every text field, with the exceptions
+named there.
 Print-safety: never markdown pipe tables (use `table`/`data_table`); for number lines use
 the `number_line` block, not a digit string. The renderer cannot draw images — anything the
 teacher displays (a video, photo, projected image, chart) lives in the lesson plan: name it
@@ -439,20 +459,22 @@ printed on it.
 
 ### 5b. Render every document — one command, same turn
 
-Run this from the teacher's working folder (the one where you wrote `lesson.json`) and call
-the script by **absolute path** — when this skill runs as an installed plugin, the skill
+Write `lesson.json` into this lesson's output folder (below) and call the script by
+**absolute path** — when this skill runs as an installed plugin, the skill
 folder is nowhere near the working folder, so a relative `scripts/…` call fails. Do not `cd`
 into the skill folder.
 
 ```bash
 SKILL_DIR="<absolute path of the folder containing this SKILL.md>"
 OUTPUT_DIR="${OUTPUT_DIR:-$PWD/수업자료/<성취기준 코드 또는 주제 — 수업마다 다른 이름>}"
-bash "$SKILL_DIR/scripts/render_all.sh" lesson.json "$OUTPUT_DIR" [FORMATS]
+bash "$SKILL_DIR/scripts/render_all.sh" "$OUTPUT_DIR/lesson.json" "$OUTPUT_DIR" [FORMATS]
 ```
 
 **Output folder.** Give each new lesson its own subfolder (e.g. `수업자료/9사(일사)01-01`) so a
 second lesson never overwrites the first lesson's files and `lesson.json`; revision turns
-reuse the same folder.
+reuse the same folder. `lesson.json` lives in that folder (the command above renders from
+it); a revision turn edits only the `lesson.json` inside the folder of the lesson being
+revised.
 
 **Output formats.** `FORMATS` is an optional comma list of `html`, `txt`, `md`, `hwpx`. Omit
 it for the default `html,txt,md`. Add `hwpx` only when the teacher asks for 한글/HWPX files
@@ -475,7 +497,8 @@ teacher together — attach the lesson plan last so it lands on top (chat surfac
 newest-first). If there is no `student_materials` document, say so plainly ("이 수업은 구두
 활동 중심이라 학생 유인물이 없어요 — 학생들은 …로 활동합니다"). If the script errors, fix
 `lesson.json` as the error message says (malformed JSON, a `from_shared` key not
-registered in `shared`, an `audience` other than teacher/student, duplicate document ids,
+registered in `shared`, a missing `audience` or one other than teacher/student, tiered
+worksheets whose `tN` sets differ or are empty, duplicate document ids,
 a block `type` or callout `kind` outside the schema, a missing required field such as
 `text`/`items`/`rows`, a misspelled `sections`/`blocks` key, or an object where a string
 belongs — the message names the document, section and block) and rerun. The script writes
@@ -500,7 +523,7 @@ End the turn with EXACTLY ONE closing message that does three things, in this or
 3. Offers 3–4 high-leverage, **specific** iteration options customized to the subject and
    topic. Do not write "let me know if you want changes" — that's a non-offer. For example,
    for a middle-school social studies inquiry lesson: *"(1) 자료 묶음에 사료 1종 추가, (2)
-   수준별 학생 자료 3종(가·나·다 모둠) 분화, (3) 블록 차시(2차시 연강)로 확장, (4) 과정중심평가
+   수준별 학생 자료 3종(가·나·다 모둠) 분화, (3) 정리 문항을 형성 평가 문항 2개로 확장, (4) 과정중심평가
    기록지 추가 — 어느 쪽이 도움이 될까요?"* If this turn did not produce 한글 documents,
    one of the options is to also deliver them as editable 한글(HWPX) files.
 

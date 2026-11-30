@@ -82,6 +82,8 @@ MUST_FAIL = {
     "callout_kind_typo": add({"type": "callout", "kind": "studnet-task", "text": "본문"}),
     "block_without_type": add({"text": "타입 없음"}),
     "hwpx_unknown_type": add({"type": "image", "caption": "그림"}),
+    "audience_missing": lambda d: d["documents"][1].pop("audience"),
+    "audience_typo": lambda d: d["documents"][1].__setitem__("audience", "students"),
 }
 
 
@@ -95,6 +97,9 @@ def tolerated(d):
     d["shared"]["znest"] = [{"type": "paragraph", "text": "앞ZZ4"},
                             {"type": "from_shared", "key": "zmix"}]
     blocks(d).append({"type": "from_shared", "key": "znest"})
+    # 본문이 표로 시작해도 label은 남아야 한다
+    blocks(d).append({"type": "labeled", "label": "자료ZZ5",
+                      "text": "| 항목 | 값 |\n|---|---|\n| 가 | 1 |"})
 
 
 def main() -> int:
@@ -114,8 +119,24 @@ def main() -> int:
             "txt에 None 없음": "None" not in text,
             "html에 None 없음": ">None<" not in html and "None:" not in html,
             "Python 표현 없음": "{'" not in text and "&#x27;type&#x27;" not in html,
-            "내용 4건 모두 출력": all(f"ZZ{i}" in text for i in (1, 2, 3, 4)),
+            "내용 5건 모두 출력": all(f"ZZ{i}" in text for i in (1, 2, 3, 4, 5)),
         }
+        # 같은 입력을 hwpx로도 렌더해 표 셀의 null이 'None'으로 찍히지 않는지 본다.
+        rc_h, err_h, _, _, _ = run(tmp, "tolerated_hwpx", tolerated, "hwpx")
+        sys.path.insert(0, str(ROOT / "tests"))
+        from check_lesson import hwpx_text
+        hx = "".join(hwpx_text(p) for p in (tmp / "tolerated_hwpx").glob("*.hwpx"))
+        checks["hwpx 렌더 성공"] = rc_h == 0 and bool(hx)
+        checks["hwpx에 None·Python 표현 없음"] = not any(t in hx for t in ("None", "{'", "['"))
+        checks["hwpx에 내용 5건 모두 출력"] = all(f"ZZ{i}" in hx for i in (1, 2, 3, 4, 5))
+        sys.path.insert(0, str(SCRIPTS))
+        from lesson_common import _str_list, grade_number, strip_control
+        checks["목록 자리의 문자열을 쪼개지 않음"] = _str_list("교과서, 지도") == ["교과서, 지도"]
+        grades = {"중학교 2학년": 8, "고1": 10, "초등학교 4학년": 4,
+                  "Grade 9 · 중학교 3학년": 9, "2022 개정 중학교 3학년": 9}
+        for raw, want in grades.items():
+            checks[f"학년 파싱 {raw!r} → {want}"] = grade_number({"grade": raw}) == want
+        checks["XML 금지 문자 제거"] = strip_control("가\uffff나\x01") == "가나"
         for label, ok in checks.items():
             fails += not ok
             print(f"[{'PASS' if ok else 'FAIL'}] tolerated: {label}" + ("" if ok else f" {err}"))
