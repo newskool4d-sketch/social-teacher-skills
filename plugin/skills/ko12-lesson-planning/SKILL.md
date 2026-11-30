@@ -1,9 +1,10 @@
 ---
 name: ko12-lesson-planning
 description: >
-  수업안·학생 자료·관찰 템플릿을 만든다. 학년·과목·주제·성취기준·차시 분량에 대해 교사에게
-  무엇이든 묻기 전에 이 스킬을 먼저 로드할 것. 한국 초·중·고 교사가 새 수업을 만들 때 사용 —
-  학년이나 주제가 아직 안 나왔어도 로드한다. 채점, 루브릭, 평가 피드백, 퀴즈, 단순 성취기준
+  한국 초3–고 사회과·역사과 수업안·학생 자료·관찰 템플릿을 만든다. 사회·역사 수업 신호가
+  있거나 과목은 안 나왔지만 사회과·역사과 주제어가 있으면, 학년·주제·성취기준·차시 분량에 대해
+  교사에게 묻기 전에 이 스킬을 먼저 로드할 것. 과학·수학·국어 등 다른 교과 수업에는 로드하지
+  않는다. 채점, 루브릭, 평가 피드백, 퀴즈, 단순 성취기준
   조회에는 로드하지 않는다 — 직접 답한다. 명시적 요청(수업안, 지도안, 교수학습과정안, 차시
   계획, 단원 계획)과 암묵적 신호("다음 주에 인권 단원 가르쳐야 해요", "중2 시장 경제 수업
   준비해야 하는데", "다음 주에 근현대 단원 들어가요") 모두에서 발동한다. 핵심 신호: 교사가
@@ -64,10 +65,14 @@ Teacher language only — name what the teacher is getting, never tool names, fi
    - **social** — 사회 현상·쟁점, 지리·일반사회·경제·정치·법·문화, 통합사회, 사회 선택과목,
      코드 `[4사…]`·`[6사…]`·`[9사(일사)…]`·`[9사(지리)…]`·`[10통사1-…]`·`[10통사2-…]`, 선택과목
      12종 `[12경제…]`·`[12국관…]`·`[12금융…]`·`[12법사…]`·`[12사탐…]`·`[12사문…]`·`[12정치…]`·
-     `[12기지…]`·`[12도탐…]`·`[12세지…]`·`[12여지…]`·`[12한탐…]`(survey-v2 §6)
+     `[12기지…]`·`[12도탐…]`·`[12세지…]`·`[12여지…]`·`[12한탐…]`
    - **history** — 사료·시대·인물·사건·왕조 등 역사적 탐구, 중학교 역사·한국사1·한국사2, 고등학교
      역사 선택과목 3종(세계사·동아시아 역사 기행·역사로 탐구하는 현대 세계), 코드
-     `[9역…]`·`[10한사1-…]`·`[10한사2-…]`(survey-v2 §6)·`[12세사…]`·`[12동역…]`·`[12역현…]`
+     `[9역…]`·`[10한사1-…]`·`[10한사2-…]`·`[12세사…]`·`[12동역…]`·`[12역현…]`
+
+   **School level first:** a 초3–6 request goes to social (the 초 bands in
+   `references/social.md`) even when its topic is historical — the history route is for
+   중·고 only.
 
    Then read the reference file NOW:
 
@@ -376,8 +381,9 @@ Include at minimum:
 - `id: "lesson_plan"` (`audience: "teacher"`) — the subject file's section structure.
 - `id: "observation_template"` (`audience: "teacher"`) — how-to-use, look-fors,
   misconceptions, a `fill_table` for student notes, and the exit-ticket sort.
-- `id: "student_materials"` (`audience: "student"`) — **only when students hold a printed
-  page.** A K-2 phonics or oral lesson may have none; a source-heavy lesson may have this AND
+- `id: "student_materials"` (`audience: "student"`) — for social studies and history the
+  subject file decides, and its default is to include it (초3–4 as pictures plus one-line
+  answer spaces). Outside that default: **only when students hold a printed page.** A K-2 phonics or oral lesson may have none; a source-heavy lesson may have this AND
   a separate `id: "source_packet"`. The subject file's *Student page layout* gives the
   default skeleton; adapt it to the lesson. If the teacher asked for leveled/tiered student
   materials: use ids `worksheet_group_a` / `worksheet_group_b` / `worksheet_group_c`, titled
@@ -503,7 +509,13 @@ a block `type` or callout `kind` outside the schema, a missing required field su
 `text`/`items`/`rows`, a misspelled `sections`/`blocks` key, or an object where a string
 belongs — the message names the document, section and block) and rerun. The script writes
 no file until every document passes this check, so a failed run never leaves a partial
-package. A block type the schema does not list is an error, not a hint: use only the
+package.
+
+**When the computer cannot run the script** (the error says `bash`, `python3`, or `python` was
+not found — not a problem in `lesson.json`): try once more with `python` in place of `python3`.
+If it still fails, tell the teacher in plain words — *"문서 파일을 만들려면 이 컴퓨터에 파이썬
+3이 필요해요."* — this is the one case where naming the missing program is allowed. Offer to
+send the lesson as text in the chat meanwhile, and do that only if the teacher agrees. A block type the schema does not list is an error, not a hint: use only the
 types in the schema below. If file generation fails
 entirely, say so clearly — do not silently fall back to a chat-only delivery.
 
@@ -512,8 +524,9 @@ entirely, say so clearly — do not silently fall back to a chat-only delivery.
 End the turn with EXACTLY ONE closing message that does three things, in this order:
 
 1. **If Materials names equipment the classroom has that a paper version can stand in
-   for** — coins, blocks, dice, a hundred chart — lead with a bolded offer to print it:
-   *"**이 수업은 수 모형을 써요 — 부족할 때를 대비해 인쇄용 세트를 만들어 드릴까요?**"*
+   for** — a wall map, photo cards, a classroom atlas — lead with a bolded offer to print it:
+   *"**이 수업은 사진 카드를 써요 — 모둠 수만큼 인쇄용 세트를 만들어 드릴까요?**"* Skip this
+   item when the lesson names no such equipment.
    Anything whose content this lesson wrote — word cards, a
    source excerpt, a sorting mat with this lesson's categories — already ships with
    the package.
