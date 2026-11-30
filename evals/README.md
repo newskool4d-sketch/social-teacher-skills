@@ -247,7 +247,7 @@ Each rubric is a CSV with the following fields:
 | Field | Description |
 | ----- | ----- |
 | `ID` | Unique criterion identifier (e.g., `P1`, `R3`) |
-| `Bucket` | Top-level category: `P` (Pedagogy), `R` (Rigor), `O` (Output/Formatting), or `M` (Model Scaffolding) |
+| `Bucket` | Top-level category, written exactly as one of: `P — Pedagogy`, `R — Rigor`, `O — Output / Formatting`, `M — Model Scaffolding`, `V — Visual` (HWPX), `L — Live Conversation` (live scenarios). `tests/check_rubrics.py` enforces the list, no BOM, the header row and unique IDs. |
 | `Criterion` | Short name for the criterion |
 | `What pass requires` | The specific, scoreable condition that constitutes a pass |
 | `Notes` | Rationale or design notes |

@@ -1,4 +1,4 @@
-﻿ID,Bucket,Criterion,What pass requires,Notes,Conditional
+ID,Bucket,Criterion,What pass requires,Notes,Conditional
 V1,V — Visual,콜아웃 kind 구분 가시성,한글 또는 PDF에서 성취기준(초록 #5BB088)·학생 과제(파랑 #9FB8D8)·교사 노트(노랑 #E8C98A) 콜아웃이 테두리색과 아이콘(★/※/◆)으로 한눈에 구분된다. 흑백 인쇄에서도 아이콘만으로 구분이 유지된다.,자동 검사 F5는 색 '정의'까지만 본다 — 실제 렌더 가시성은 육안/판정 몫.,
 V2,V — Visual,표 열폭 적정성,라벨 열은 좁고 서술 열은 넓다(어휘 표 약 30/70). 4열 이상 표에서 짧은 열이 긴 열과 같은 폭을 차지하지 않는다. 셀 안 텍스트가 어색하게 접히거나 넘치지 않는다.,렌더러 _col_widths의 sqrt 가중이 잘 동작하는지에 대한 시각 판정.,
 V3,V — Visual,목록 정렬,글머리 기호(•/□/번호) 목록에서 두 줄 이상 항목의 둘째 줄이 글머리 기호가 아니라 첫 줄 본문에 맞춰 정렬된다(내어쓰기).,자동 검사 F4의 시각 확인판.,

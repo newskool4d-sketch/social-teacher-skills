@@ -19,6 +19,7 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
 
 ## 서버 라우팅 (모든 과목 공통)
 
+<!-- shared:mcp-routing — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
 두 개의 독립 MCP 서버가 있다. **서로 다른 그래프이며 교차 조회되지 않는다.**
 도구 이름은 등록 방식에 따라 달라진다(플러그인 번들은 `curriculum-kr-secondary`/`-elementary`,
 사용자가 따로 등록했으면 `korean-secondary-learning-map` 같은 다른 이름). 도구 전체 이름에
@@ -116,6 +117,7 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
 `code`, 그리고 연결된 **주제 ID 목록**(`linkedTopics[].id` — 이후 호출에 필요, 저장).
 ⚠ `summary` 필드는 기계 생성 요약(`summaryKind: "mechanical-derivative"`)이다 — 인용에 쓰지
 않는다. 원문은 `officialText`뿐이다.
+<!-- /shared:mcp-routing -->
 
 ## 사회 (Social Studies)
 
@@ -123,6 +125,7 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
 아래 명시된 것만 추출한 뒤 곧장 Step 3으로 간다 — 학습맵 조회 결과는 채팅에 요약하지 않고,
 초안의 성취기준 한 줄 읽어주기(read-back)로만 드러낸다.
 
+<!-- shared:mcp-calls — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
 호출 간 데이터 의존은 성취기준의 **주제 ID**(2–3단계에서 사용) 하나뿐이다. 따라서:
 성취기준을 확정한 뒤, 2–3단계 호출을 **하나의 병렬 배치**로 실행한다 (4단계 심화 연계는
 사회과에서 호출 자체를 생략한다 — 아래 참조).
@@ -167,6 +170,7 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
    배열이 반환될 것으로 예상되므로 아예 호출하지 않는다. "이 내용은 이후 ___로 심화된다"
    문장은 만들지 않는다 — 훈련 지식으로 지어내지 않는다 (수업안 "단원 맥락" 섹션에서 이
    문장 자체를 생략).
+<!-- /shared:mcp-calls -->
    ⚠ **역사 계열은 예외다(호출 생략 대상 아님)**: 같은 175건 중 역사 관련 전이가 **2건** 실측돼
    있다 — 역사 → 세계사, 역사 → 한국사1(둘 다 `deepens`). 전이는
    과목이 아니라 **특정 주제 단위**다: 확정한 성취기준·주제로 `get_transitions`(`standardCode`로 — 관점 주제의

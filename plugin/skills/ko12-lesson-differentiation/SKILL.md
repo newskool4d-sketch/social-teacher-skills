@@ -315,21 +315,26 @@ JSON의 `shared` 블록에 **한 번만** 쓰고 각 문서는 `{"type": "from_s
    documents[]: {id: teacher_plan|worksheet_group_a|worksheet_group_b|worksheet_group_c,
                  audience: teacher|student (필수 — 없으면 렌더가 멈춘다), eyebrow, title, meta,
                  sections[]: {heading, blocks[]}}
-     block types:
-       {type: from_shared, key, label?}
-       {type: labeled, label, text} | {type: paragraph, text}
-       {type: callout, kind: special|student-task|teacher-note|student-note, label, text}
-       {type: h2, text} | {type: h3, text} | {type: list, label?, ordered?, items[]}
-       {type: checklist, label?, items[]} | {type: fill_in, label?, size: short|med|long}
-       {type: phase_header, name, minutes}
-       {type: table, headers[]?, rows[[]], empty_row_height_pt?}
-       {type: fill_table, headers[], blank_rows?: int, rows?: row[] (내용이 있는 행은
-        예시, []는 빈 행), row_height_pt?}
-       {type: number_line, min, max, ticks? (최대 100), marks[]?}
-       {type: source_card, title, author?, date?, origin?, excerpt}
-       {type: cards, items[{title, text}]} | {type: workspace, size: small|med|large, height_pt?}
-       {type: group, blocks[]} | {type: columns, left[], right[]} | {type: page_break}
    ```
+
+   <!-- shared:block-types — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
+   ```
+   block types:
+     {type: from_shared, key, label?}
+     {type: paragraph, text} | {type: labeled, label, text} | {type: instructions, text}
+     {type: callout, kind: special|student-task|teacher-note|student-note, label, text}
+     {type: h2|h3, text} | {type: list, label?, ordered?, items[]}
+     {type: checklist, label?, items[]} | {type: fill_in, label?, size: short|med|long}
+     {type: phase_header, name, minutes} | {type: cards, items[{title, text}]}
+     {type: table|data_table, headers[]?, rows[[]], display?: large, empty_row_height_pt?}
+     {type: fill_table, headers[], blank_rows?: int, rows?: row[] (a row with text is a
+      worked example, [] a blank row), row_height_pt?}
+     {type: number_line, min, max, ticks? (max 100), marks[]?}
+     {type: source_card, title, author?, date?, origin?, excerpt}
+     {type: workspace|answer_box, size?: small|med|large, height_pt?, ruled?}
+     {type: group, blocks[]} | {type: columns, left[], right[]} | {type: page_break}
+   ```
+   <!-- /shared:block-types -->
 
    **`shared`는 내용 등록소다.** 각 과제를 자기 키로(`t1`, `t2`, …), 정리 문항을
    `exit_ticket`으로, 그 밖에 둘 이상의 문서에 나오는 것을 원하는 키로 등록한다.

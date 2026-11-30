@@ -44,7 +44,6 @@ from pathlib import Path
 MONOSPACE = {"consolas", "courier new", "courier", "d2coding", "nanumgothiccoding"}
 ENGLISH_CHROME = ("Target standard", "Students see", "Builds on",
                   "Mathematical practices")
-CALLOUT_KIND_COLORS = ("#5BB088", "#9FB8D8", "#E8C98A")  # special / task / note
 ICONS = "⭐📌✋★※◆✅□•▲▼"
 
 
@@ -203,11 +202,7 @@ def check_format(zf: zipfile.ZipFile, rep: Report):
                 if face in MONOSPACE:
                     rep.fail("F3", f"본문 라틴 폰트가 고정폭({faces[int(idx)]})")
 
-    # F5 — 콜아웃 kind 색 정의
-    bf_xml = zf.read("Contents/header.xml").decode("utf-8", "replace")
-    missing = [c for c in CALLOUT_KIND_COLORS if c not in bf_xml]
-    if missing:
-        rep.fail("F5", f"kind별 콜아웃 테두리색 미정의: {', '.join(missing)}")
+    # F5(콜아웃 kind별 테두리색)는 짝 HTML이 필요해 check_callout_colors에서 본다.
 
     # 섹션 파싱
     sec_names = sorted(n for n in zf.namelist()
@@ -385,6 +380,40 @@ def check_parity(hwpx_path: Path, rep: Report):
         rep.warn("P2", f"HWPX에만 있음: {ln[:60]}")
 
 
+# HTML 콜아웃 class → HWPX 테두리색 (teacher-note·student-note는 같은 색)
+_CO_CLASS_COLOR = {"special": "#5BB088", "task": "#9FB8D8", "tnote": "#E8C98A", "snote": "#E8C98A"}
+
+
+def check_callout_colors(hwpx_path: Path, rep: Report):
+    """F5 — 짝 HTML에 쓰인 콜아웃 kind마다, HWPX 표가 실제로 참조하는 borderFill 가운데 그 kind의
+    테두리색을 가진 것이 있는가. header에 색 문자열이 있는지만 보던 예전 검사는 한글이 재저장하며
+    쓰지 않는 정의를 지우거나 id를 다시 매기면 거짓 FAIL을 냈다 — 참조를 따라가 사용된 정의만 본다."""
+    html_path = hwpx_path.with_suffix(".html")
+    if not html_path.exists():
+        rep.warn("F5", "짝 HTML 없음 — 콜아웃 색 검사 생략")
+        return
+    used_kinds = set(re.findall(r'class="co (special|task|tnote|snote)"',
+                                html_path.read_text(encoding="utf-8")))
+    if not used_kinds:
+        return
+    with zipfile.ZipFile(hwpx_path) as zf:
+        header = ET.fromstring(zf.read("Contents/header.xml"))
+        colors_by_id = {}
+        for bf in _iter(header, "borderFill"):
+            colors_by_id[bf.get("id")] = {v.upper() for el in bf.iter()
+                                          for k, v in el.attrib.items() if k == "color"}
+        refs = set()
+        for name in zf.namelist():
+            if re.fullmatch(r"Contents/section\d+\.xml", name):
+                for el in ET.fromstring(zf.read(name)).iter():
+                    if el.get("borderFillIDRef"):
+                        refs.add(el.get("borderFillIDRef"))
+    used_colors = set().union(*[colors_by_id.get(r, set()) for r in refs] or [set()])
+    for kind in sorted(used_kinds):
+        if _CO_CLASS_COLOR[kind].upper() not in used_colors:
+            rep.fail("F5", f"콜아웃 {kind}의 테두리색 {_CO_CLASS_COLOR[kind]}을 쓰는 표가 없음")
+
+
 def check_file(path: Path) -> Report:
     rep = Report(path)
     try:
@@ -404,6 +433,7 @@ def check_file(path: Path) -> Report:
         rep.fail("S1", "zip이 아님")
         return rep
     check_parity(path, rep)
+    check_callout_colors(path, rep)
     return rep
 
 

@@ -168,6 +168,19 @@ def main() -> int:
         rc_k, _, files_k, _, html_k = run(tmp, "hangul", hangul, "html")
         checks["한글 id → 한글 파일명"] = rc_k == 0 and "수업안.html" in files_k
         checks["빈 표 행도 칸 렌더"] = "<tr></tr>" not in html_k
+
+        # 최소 게이트(G6): 마크다운 잔존은 막고, 성취기준 코드 뒤 괄호는 통과시킨다
+        from check_hwpx_min import check as gate
+        def gate_errs(text):
+            def mut(d):
+                blocks(d).append({"type": "paragraph", "text": text})
+            name = "gate_" + str(abs(hash(text)) % 10**8)
+            run(tmp, name, mut, "hwpx")
+            return [e for f in (tmp / name).glob("lesson_plan.hwpx") for e in gate(f)]
+        checks["게이트: 성취기준 코드 뒤 괄호 통과"] = not gate_errs("[9역13-03](확인 필요) 원문을 본다.")
+        for label, text in (("백틱", "`코드` 표기"), ("줄머리 #", "## 소제목"), ("<br>", "줄<br>바꿈"),
+                            ("짝 없는 **", "**굵게 시작만"), ("링크", "[자료](https://example.org)")):
+            checks[f"게이트: {label} 잔존을 막음"] = bool(gate_errs(text))
         for label, ok in checks.items():
             fails += not ok
             print(f"[{'PASS' if ok else 'FAIL'}] tolerated: {label}" + ("" if ok else f" {err}"))
