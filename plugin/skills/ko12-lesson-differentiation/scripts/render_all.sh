@@ -6,20 +6,21 @@
 #        (변경 내역은 CHANGELOG.md와 git 이력)
 # SPDX-License-Identifier: Apache-2.0
 
-# Render all four artifacts (teacher plan + three tier worksheets) from one
-# differentiation.json in a single invocation. Writes .html, .txt and .md by default; an
+# Render every document in one material-source JSON (lesson.json for lesson planning,
+# differentiation.json for differentiation). It holds a `documents[]` array; each entry's
+# `id` becomes the output filename. Both skills ship this same file. Writes .html, .txt and .md by default; an
 # editable .hwpx (opens in 한글) is written only when FORMATS includes hwpx, and is saved by
 # the 한글 installed on this computer when available (Python-rendered fallback otherwise).
 # Standard library only — no third-party packages, nothing to install.
 # Fail-fast: any renderer error stops the run.
 #
-# Usage: bash scripts/render_all.sh differentiation.json "$OUTPUT_DIR" [html,txt,md,hwpx]
+# Usage: bash scripts/render_all.sh SOURCE_JSON "$OUTPUT_DIR" [html,txt,md,hwpx]
 set -euo pipefail
 # Windows 콘솔·파이프(cp949)에서도 한국어 메시지와 파일 목록이 깨지지 않게 한다.
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 
-json="${1:?usage: render_all.sh DIFFERENTIATION_JSON OUTPUT_DIR [FORMATS]}"
-outdir="${2:?usage: render_all.sh DIFFERENTIATION_JSON OUTPUT_DIR [FORMATS]}"
+json="${1:?usage: render_all.sh SOURCE_JSON OUTPUT_DIR [FORMATS]}"
+outdir="${2:?usage: render_all.sh SOURCE_JSON OUTPUT_DIR [FORMATS]}"
 # 출력 형식: 쉼표 목록. 기본은 html·txt·md, hwpx는 요청할 때만 (예: html,txt,md,hwpx).
 formats="${3:-html,txt,md}"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -91,13 +92,13 @@ for f in "$outdir"/*.html "$outdir"/*.txt "$outdir"/*.md "$outdir"/*.hwpx; do
 done
 
 # Persist the source JSON alongside the rendered artifacts so later revision
-# turns can re-render from it (same guarantee the lesson-planning renderer
-# makes with lesson.json).
-cp "$json" "$outdir/differentiation.json" 2>/dev/null || true
+# turns can re-render from it (same file name as the source — lesson.json or
+# differentiation.json; copying a file onto itself is harmless here).
+cp "$json" "$outdir/$(basename "$json")" 2>/dev/null || true
 
 # Delivery guarantee: when $OUTPUT_DIR is set and the render went elsewhere
 # (a staging dir like /tmp/out), mirror EVERYTHING into $OUTPUT_DIR too.
-# Revision turns re-render from the differentiation.json that lands there;
+# Revision turns re-render from the source JSON that lands there;
 # hand-copying a subset there is the failure this removes.
 if [ -n "${OUTPUT_DIR:-}" ] && [ "$(cd "$outdir" && pwd)" != "$(mkdir -p "$OUTPUT_DIR" && cd "$OUTPUT_DIR" && pwd)" ]; then
   cp -R "$outdir"/. "$OUTPUT_DIR"/

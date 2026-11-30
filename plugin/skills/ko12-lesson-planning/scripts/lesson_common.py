@@ -689,25 +689,20 @@ def grade_number(data: dict):
 
 
 def answer_profile(data: dict) -> tuple:
-    """Grade-banded writing-space defaults:
-    (height pt, ruled line gap pt, table-row pt, ruled by default).
+    """학년군별 답란 기본값: (높이 pt, 줄 간격 pt, 표 행 pt, 기본 줄노트 여부).
 
-    Math work space is open by default; a block's explicit `ruled: true`
-    still gets the band's gap, so a grade-1 sentence answer gets K-2 pitch."""
+    한국 학년군(초1–2 / 초3–4 / 초5–6 / 중1–3 / 고1–3)마다 하나 — 같은 학년군의 두 학년이
+    다른 크기로 나오지 않게 한다. 초등은 손글씨 줄노트가 기본이고, 블록의 `ruled`가 우선한다."""
     n = grade_number(data)
     if n is None:
         return 120.0, 22.0, 96.0, False
-    shared = data.get("shared")
-    shared = shared if isinstance(shared, dict) else {}
-    # smps (Standards for Mathematical Practice) is the most reliable math signal — it is
-    # math-only and the math reference mandates it, whereas shared.subject is often omitted.
-    is_math = bool(shared.get("smps")) or "math" in " ".join(str(x or "") for x in (
-        shared.get("subject"), data.get("eyebrow"), data.get("title"))).lower()
     if n <= 2:
-        return 200.0, 40.0, 160.0, not is_math
-    if n <= 5:
-        return 150.0, 28.0, 126.0, not is_math
-    if n <= 8:
+        return 200.0, 40.0, 160.0, True
+    if n <= 4:
+        return 150.0, 28.0, 126.0, True
+    if n <= 6:
+        return 130.0, 24.0, 108.0, True
+    if n <= 9:
         return 130.0, 24.0, 108.0, False
     return 116.0, 22.0, 96.0, False
 

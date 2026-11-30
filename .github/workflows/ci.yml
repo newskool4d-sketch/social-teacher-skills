@@ -35,11 +35,11 @@ jobs:
           python-version: "3.12"
 
       # 두 스킬이 렌더러를 각자 동봉한다 — "사본 동일" 원칙. 한쪽만 고친 PR을 여기서 막는다.
-      - name: 렌더러 사본 동일 (공유 파일 8종)
+      - name: 렌더러 사본 동일 (공유 파일 9종)
         run: |
           for f in check_hwpx_min.py lesson_common.py render_documents.py \
                    render_lesson_html.py render_lesson_hwpx.py theme.css \
-                   render_text.py hancom_engine.py; do
+                   render_text.py hancom_engine.py render_all.sh; do
             cmp "plugin/skills/ko12-lesson-planning/scripts/$f" \
                 "plugin/skills/ko12-lesson-differentiation/scripts/$f"
           done
@@ -47,6 +47,13 @@ jobs:
       # 오타 난 type·키, 잘못된 값 타입은 파일을 쓰지 않고 멈춰야 한다(블록이 조용히 사라지면 안 된다).
       - name: 렌더러 구조 검증 회귀
         run: python tests/check_render_guard.py
+
+      # 두 스킬이 각자 동봉한 참조 문서의 shared 표식 구간이 같은지.
+      - name: 참조 문서 공유 구간 일치
+        run: python tests/check_shared_sections.py
+
+      - name: 루브릭 CSV 형식
+        run: python tests/check_rubrics.py
 
       - name: 스모크 렌더 + 한글 무결성
         run: |

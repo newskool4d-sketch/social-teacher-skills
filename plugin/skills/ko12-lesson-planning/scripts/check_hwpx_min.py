@@ -70,6 +70,16 @@ def check(path: Path) -> list[str]:
                 errs.append(f"G5: 영어 크롬 잔존: {chrome!r}")
         if re.search(r"\*\*[^*\n]+\*\*", joined):
             errs.append("G6: 마크다운 리터럴 ** 잔존")
+        # 오탐이 없는 표지만 본다 — 교사에게 가는 문서를 막는 게이트라 오탐이 누락보다 해롭다.
+        # ("[9역13-03](…)"처럼 성취기준 코드 뒤 괄호는 흔하므로 일반 링크 패턴은 쓰지 않는다.)
+        for t in texts:
+            for pat, why in ((r"^#{1,6} ", "줄머리 #"), (r"`", "백틱"), (r"~~[^~\n]+~~", "~~취소선~~"),
+                             (r"<br\s*/?>", "<br>"), (r"\]\(https?://", "[링크](http…)")):
+                if re.search(pat, t):
+                    errs.append(f"G6: 마크다운 리터럴 잔존({why}): {t[:30]!r}")
+                    break
+            if t.count("**") % 2:
+                errs.append(f"G6: 짝이 맞지 않는 ** 잔존: {t[:30]!r}")
     return errs
 
 
