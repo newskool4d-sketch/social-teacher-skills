@@ -84,6 +84,8 @@ MUST_FAIL = {
     "hwpx_unknown_type": add({"type": "image", "caption": "그림"}),
     "audience_missing": lambda d: d["documents"][1].pop("audience"),
     "audience_typo": lambda d: d["documents"][1].__setitem__("audience", "students"),
+    "id_case_duplicate": lambda d: (d["documents"][0].__setitem__("id", "Plan"),
+                                    d["documents"][1].__setitem__("id", "plan")),
 }
 
 
@@ -137,6 +139,35 @@ def main() -> int:
         for raw, want in grades.items():
             checks[f"학년 파싱 {raw!r} → {want}"] = grade_number({"grade": raw}) == want
         checks["XML 금지 문자 제거"] = strip_control("가\uffff나\x01") == "가나"
+        from lesson_common import md_tokens
+        checks["곱셈 별표를 기울임으로 삼키지 않음"] = (
+            "".join(t for t, _ in md_tokens("P*Q, 2*3=6")) == "P*Q, 2*3=6"
+            and any(a.get("italic") for _, a in md_tokens("이것은 *강조* 다")))
+
+        # 입력 파일 형식: BOM은 받고, cp949·문법 오류는 한 줄 오류로
+        def raw_run(name, data: bytes):
+            src = tmp / f"{name}.json"
+            src.write_bytes(data)
+            r = subprocess.run([sys.executable, str(SCRIPTS / "render_documents.py"), str(src),
+                                "--outdir", str(tmp / name), "--formats", "txt"],
+                               capture_output=True, text=True, encoding="utf-8",
+                               env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+            return r.returncode, r.stderr.strip()
+        body = json.dumps(BASE, ensure_ascii=False)
+        rc, _ = raw_run("bom", b"\xef\xbb\xbf" + body.encode("utf-8"))
+        checks["UTF-8 BOM 입력 허용"] = rc == 0
+        rc, e = raw_run("cp949", body.encode("cp949", errors="replace"))
+        checks["cp949 입력은 한 줄 오류"] = rc == 1 and e.startswith("error:") and "Traceback" not in e
+        rc, e = raw_run("syntax", body[:-5].encode("utf-8"))
+        checks["JSON 문법 오류는 위치가 담긴 한 줄 오류"] = rc == 1 and "행" in e and "Traceback" not in e
+
+        # 한글 id는 한글 파일명으로, 빈 표 행도 칸이 보이게
+        def hangul(d):
+            d["documents"][0]["id"] = "수업안"
+            blocks(d).append({"type": "table", "headers": ["가", "나"], "rows": [None, []]})
+        rc_k, _, files_k, _, html_k = run(tmp, "hangul", hangul, "html")
+        checks["한글 id → 한글 파일명"] = rc_k == 0 and "수업안.html" in files_k
+        checks["빈 표 행도 칸 렌더"] = "<tr></tr>" not in html_k
         for label, ok in checks.items():
             fails += not ok
             print(f"[{'PASS' if ok else 'FAIL'}] tolerated: {label}" + ("" if ok else f" {err}"))

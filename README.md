@@ -51,7 +51,7 @@ Anthropic의 [k12-teacher-skills](https://github.com/anthropics/k12-teacher-skil
 
 스킬 2종이 들어 있습니다.
 
-**① 수업 설계** — "중2 사회, 인권 보장과 헌법 45분 수업 만들어 줘"라고 하면 한 턴에 세 가지가
+**① 수업 설계** — "중2 사회, 인권과 기본권 45분 수업 만들어 줘"라고 하면 한 턴에 세 가지가
 나옵니다.
 
 | 문서 | 내용 |
@@ -101,15 +101,15 @@ Claude Code에서 두 줄이면 됩니다.
 
 학습맵 MCP 2종은 `plugin/.mcp.json`에 번들되어 있어 `npx`로 자동 실행됩니다 — 제3자 npm
 패키지 2종(`korean-secondary-learning-map-mcp@0.3.0`, `korean-elementary-learning-map-mcp@0.5.1`,
-버전 고정)이 처음 실행할 때 내려받아집니다. 이를 위해
+버전 고정)이 처음 실행할 때 내려받아집니다. 설치 뒤 Claude Code의 `/mcp`에서 두 서버가 연결됐는지 확인하세요 — Windows에서 연결되지 않으면 학습맵 없이 동작합니다(성취기준은 "미확인"으로 표기). 이를 위해
 **Node.js(`npx` 포함)**가 필요합니다. Node.js가 없으면 학습맵 없이 동작하고 수업안에 미연결
-안내가 붙습니다. 문서 렌더에는 Python 3만 있으면 됩니다 — 추가 패키지 없이 표준
+안내가 붙습니다. 문서 렌더에는 bash(Windows는 Git Bash)와 Python 3.8 이상(`python3` 또는 `python` 명령)이 필요합니다 — 추가 패키지 없이 표준
 라이브러리만 씁니다.
 
 ## 사용
 
 ```
-중2 사회, 인권 보장과 헌법 45분 수업 만들어 줘
+중2 사회, 인권과 기본권 45분 수업 만들어 줘
 ```
 
 ```
@@ -167,13 +167,14 @@ HWPX는 내장 렌더러(표준 라이브러리로 OWPML 직접 생성)가 만�
 2. 이 저장소는 그 한국어 과학판인 [`science-teacher-skills`](https://github.com/raphysicst-create/science-teacher-skills)
    v0.3.0-preview.1(Apache-2.0)을 포크해 **사회과로 전면 대체**했습니다.
 
-이 저장소도 Apache-2.0을 따르며, 파생 파일에 SPDX 헤더와 원본 경로를 남겼습니다. 자세한
+이 저장소도 Apache-2.0을 따르며, 수정한 파생 파일에 원저작 SPDX 헤더와 함께 이 저장소의 기여자 표기·원본 출처·수정 사실을 남겼습니다. 자세한
 내용은 [LICENSE](LICENSE)와 [NOTICE](NOTICE)를 보세요.
 
-과학판에서 바꾼 지점은 넷입니다 — 과목 pedagogy(3범주 + 자료 기반 탐구), 범위 확장(고교
-**통합사회1·2**까지), 논쟁 문제 가드레일 신설(교육기본법 제6조), 자료(source) 규칙
-신설. 렌더러·산출 스키마·오케스트레이터 구조는 과학판과 같아 원본
-Anthropic k12-teacher-skills까지 추적됩니다.
+과학판에서 바꾼 지점은 과목 pedagogy(3범주 + 자료 기반 탐구), 범위(사회·역사 22개 과목 —
+역사 분기 `history.md`와 선택과목 15종 포함), 논쟁 문제·역사 서술 가드레일과 자료(source) 규칙
+신설, 출력 형식(HTML·TXT·MD 기본, HWPX 선택), 렌더러 수정(구조 검증·파일명 규칙 등)과
+신규 스크립트 2종(`render_text.py`·`hancom_engine.py`)입니다. 산출 JSON 스키마와 Step 0~5
+골격은 과학판과 같아 원본 Anthropic k12-teacher-skills까지 추적됩니다.
 
 ## 로드맵
 

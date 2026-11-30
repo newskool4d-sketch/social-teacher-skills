@@ -163,7 +163,10 @@ def render_block(blk: dict, theme: Theme) -> str:
             head = ("<tr>" + "".join(f"<th>{md(str(h).rstrip(': '))}</th>" for h in headers)
                     + "</tr>")
         rows = []
-        for r in coerce_rows(blk.get("rows")):
+        all_rows = coerce_rows(blk.get("rows"))
+        ncol = max([len(headers)] + [len(r) for r in all_rows] + [1])
+        for r in all_rows:
+            r = list(r) + [""] * (ncol - len(r))   # 빈 행·짧은 행도 칸이 보이게
             # An underscore run is the model writing "blank to fill in" — render it as a
             # real blank cell, not literal underscores.
             r = ["" if str(c).strip().strip("_") == "" and "_" in str(c) else c for c in r]

@@ -1072,7 +1072,12 @@ def main() -> int:
     from lesson_common import utf8_stdio
     utf8_stdio()
 
-    source = json.loads(Path(args.json_path).read_text(encoding="utf-8"))
+    from lesson_common import load_source
+    try:
+        source = load_source(args.json_path)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
