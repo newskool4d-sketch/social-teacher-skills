@@ -43,7 +43,7 @@ from lesson_common import (  # noqa: E402
     preamble_blocks, resolve_callout_kind, strip_control, table_row_height,
     workspace_height,
 )
-from render_documents import build_doc, doc_filenames  # noqa: E402
+from render_documents import build_doc, check_tier_tasks, doc_filenames  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # 단위: hp:cellSz·hp:sz·페이지 치수는 1/100 pt. (보정본 실측: 설계표 10800=108pt)
@@ -1069,6 +1069,8 @@ def main() -> int:
     ap.add_argument("--only", nargs="*", default=None,
                     help="document id(s) to render (default: all)")
     args = ap.parse_args()
+    from lesson_common import utf8_stdio
+    utf8_stdio()
 
     source = json.loads(Path(args.json_path).read_text(encoding="utf-8"))
     outdir = Path(args.outdir)
@@ -1082,6 +1084,7 @@ def main() -> int:
         if not isinstance(docs, list) or not all(isinstance(d, dict) for d in docs):
             raise ValueError("documents는 문서 객체의 목록이어야 함")
         stems = doc_filenames(docs)
+        check_tier_tasks(docs)   # hwpx만 요청해도 수준 간 과제 정합 검사를 건너뛰지 않는다
         # 파일을 쓰기 전에 모든 문서의 구조를 검사한다 (render_documents와 같은 검사).
         for entry in docs:
             merged = build_doc(source, entry)

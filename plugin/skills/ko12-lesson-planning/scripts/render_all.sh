@@ -13,6 +13,8 @@
 #
 # Usage: bash scripts/render_all.sh lesson.json "$OUTPUT_DIR" [html,txt,md,hwpx]
 set -euo pipefail
+# Windows 콘솔·파이프(cp949)에서도 한국어 메시지와 파일 목록이 깨지지 않게 한다.
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 
 json="${1:?usage: render_all.sh LESSON_JSON OUTPUT_DIR [FORMATS]}"
 outdir="${2:?usage: render_all.sh LESSON_JSON OUTPUT_DIR [FORMATS]}"

@@ -87,17 +87,32 @@ def main():
             print(f"DoD FAIL: {args.ground_truth}에 officialText 없음")
             sys.exit(1)
         args.official = json.loads(m.group(1))
+        cm = re.search(r'"code":\s*("(?:[^"\\]|\\.)*")', gt)
+        official_code = json.loads(cm.group(1)) if cm else None
+    else:
+        official_code = None
 
     data = json.load(open(args.lesson, encoding="utf-8"))
     shared = data["shared"]
     failures = []
     texts = {}
 
+    # 0. 문서 구성 — 수업안이 없거나 audience가 빠지면 아래 검사가 조용히 건너뛴다
+    ids = [doc.get("id") for doc in data["documents"]]
+    if "lesson_plan" not in ids:
+        failures.append("[구성] lesson_plan 문서가 없음")
+    for doc in data["documents"]:
+        if doc.get("audience") not in ("teacher", "student"):
+            failures.append(f"[구성] {doc.get('id')}의 audience가 teacher/student가 아님: "
+                            f"{doc.get('audience')!r}")
+
     # 1. 렌더 무결성 (hwpx + html 쌍)
     for doc in data["documents"]:
         html_path = os.path.join(args.outdir, doc["id"] + ".html")
         if not (os.path.exists(html_path) and os.path.getsize(html_path) > 0):
             failures.append(f"[렌더] html 누락 또는 빈 파일: {html_path}")
+        elif "\ufffd" in open(html_path, encoding="utf-8").read():
+            failures.append(f"[렌더] 깨진 문자: {html_path}")
         path = os.path.join(args.outdir, doc["id"] + ".hwpx")
         if not os.path.exists(path):
             failures.append(f"[렌더] 누락: {path}")
@@ -116,10 +131,21 @@ def main():
         else:
             failures.append(f"[verbatim] 불일치\n    lesson: {st!r}\n    official: {args.official!r}")
 
-    # 3. 인용 1회 (교사 문서 기준)
+    if official_code is not None:
+        if shared.get("standard_code") == official_code:
+            print(f"  코드 ok: {official_code}")
+        else:
+            failures.append(f"[코드] 불일치 — lesson: {shared.get('standard_code')!r}, "
+                            f"ground truth: {official_code!r}")
+
+    # 3. 인용 1회 (교사 문서 기준 — 수업안은 audience 표기와 무관하게 검사한다)
     n_fail = len(failures)
+    if "lesson_plan" not in texts:
+        failures.append("[인용] lesson_plan 렌더본이 없어 인용 횟수를 검사하지 못함")
     for doc in data["documents"]:
-        if doc.get("audience") != "teacher" or doc["id"] not in texts:
+        if doc["id"] not in texts:
+            continue
+        if doc.get("audience") != "teacher" and doc["id"] != "lesson_plan":
             continue
         n = texts[doc["id"]].count(st)
         if doc["id"] == "lesson_plan" and n != 1:
@@ -133,8 +159,10 @@ def main():
     minutes = [b.get("minutes", 0) for d in data["documents"]
                for s in d["sections"] for b in walk_blocks(s["blocks"])
                if b.get("type") == "phase_header"]
-    total, duration = sum(minutes), shared["duration"]
-    if total != duration:
+    total, duration = sum(m for m in minutes if isinstance(m, int)), shared["duration"]
+    if any(not isinstance(m, int) or m <= 0 for m in minutes):
+        failures.append(f"[시간] 단계 분이 양의 정수가 아님: {minutes}")
+    elif total != duration:
         failures.append(f"[시간] 단계 합계 {total}분 != duration {duration}분 ({minutes})")
     else:
         print(f"  시간 ok: {' + '.join(map(str, minutes))} = {total}분")

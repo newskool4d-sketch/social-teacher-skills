@@ -50,14 +50,14 @@ AUDIENCES = ("teacher", "student")
 
 
 def doc_audience(doc: dict) -> str:
-    """Document audience. A missing value is inferred from the id (worksheet_*/student_* →
-    student) — defaulting a worksheet to "teacher" would print teacher script on the
-    student page. Any other value is a typo and stops the render."""
+    """Document audience — required. A missing value used to be guessed from the id and
+    fell back to "teacher", which printed teacher script on a student page whenever the
+    id did not start with worksheet/student/source_packet. Missing or misspelled values
+    stop the render."""
     aud = doc.get("audience")
     if aud is None:
-        doc_id = str(doc.get("id") or "")
-        student = ("worksheet", "student", "source_packet")
-        return "student" if doc_id.startswith(student) else "teacher"
+        raise ValueError(f"document {doc.get('id')!r}: audience가 없음 — "
+                         "teacher 또는 student를 적을 것")
     if aud not in AUDIENCES:
         raise ValueError(f"document {doc.get('id')!r}: audience는 teacher 또는 student "
                          f"(받은 값: {aud!r})")
@@ -87,6 +87,9 @@ def check_tier_tasks(docs: list[dict]) -> None:
     if len(sheets) < 2:
         return
     ref = set().union(*sheets.values())
+    if not ref:
+        raise ValueError("수준별 학습지(worksheet_group_*)가 공유 과제를 하나도 참조하지 않음 — "
+                         "과제는 shared의 t1, t2, …에 한 번만 쓰고 from_shared로 끌어 쓸 것")
     bad = {k: sorted(ref - v) for k, v in tiers.items() if ref - v}
     if bad:
         detail = "; ".join(f"{k}에 없음: {', '.join(v)}" for k, v in sorted(bad.items()))
@@ -134,6 +137,8 @@ def main() -> int:
     ap.add_argument("--list-ids", action="store_true",
                     help="print each document's output file stem and exit")
     args = ap.parse_args()
+    from lesson_common import utf8_stdio
+    utf8_stdio()
     formats = [f.strip() for f in args.formats.split(",") if f.strip()]
     unknown = [f for f in formats if f not in ("html", "md", "txt")]
     if unknown or not formats:

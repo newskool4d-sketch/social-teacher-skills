@@ -25,6 +25,9 @@ from pathlib import Path
 
 ENGLISH_CHROME = ("Target standard", "Students see", "Builds on",
                   "Mathematical practices")
+# 한글이 문서를 열 때 반드시 찾는 엔트리 — 하나라도 없으면 열리지 않는다.
+REQUIRED_ENTRIES = ("META-INF/container.xml", "Contents/content.hpf",
+                    "Contents/header.xml", "Contents/section0.xml")
 
 
 def check(path: Path) -> list[str]:
@@ -38,6 +41,12 @@ def check(path: Path) -> list[str]:
         if not infos or infos[0].filename != "mimetype" \
                 or infos[0].compress_type != zipfile.ZIP_STORED:
             errs.append("G1: mimetype이 첫 STORED 엔트리가 아님")
+        elif zf.read("mimetype").strip() != b"application/hwp+zip":
+            errs.append("G1: mimetype 내용이 application/hwp+zip이 아님")
+        names = {i.filename for i in infos}
+        for entry in REQUIRED_ENTRIES:
+            if entry not in names:
+                errs.append(f"G1: 필수 엔트리 없음: {entry}")
         texts: list[str] = []
         for info in infos:
             if not info.filename.endswith((".xml", ".hpf")):
