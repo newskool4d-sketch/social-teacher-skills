@@ -87,8 +87,9 @@ DIFF="$ROOT/plugin/skills/ko12-lesson-differentiation"
 
 # 4. 재렌더 (render_all.sh가 최소 게이트 G1–G6을 자동 실행)
 # HWPX는 요청 형식이므로 hwpx를 명시하고, 엔진은 내장 렌더러로 고정한다 — 아래 검사기
-# (S·F·C·P)는 내장 렌더러 산출물을 검증한다. 한글 엔진이 재저장한 파일은 쓰지 않는 서식
-# 정의를 정리하므로 F5가 FAIL로 나올 수 있다(최소 게이트·DoD·P1 파리티는 통과 확인).
+# (S·F·C·P)는 내장 렌더러 산출물을 검증한다. 한글 엔진이 재저장한 파일도 같은 검사기로 볼 수
+# 있다 — F5는 표가 실제로 참조하는 테두리 정의를 따라가 판정하므로, 한글이 쓰지 않는 정의를
+# 지우거나 id를 다시 매겨도 거짓 FAIL이 나지 않는다(2026-11-30, 중학교 역사 파일럿 3종 FAIL 0 확인).
 export HWPX_ENGINE=python F=html,txt,md,hwpx
 cd "$ROOT/pilot/elementary"      && bash "$PLAN/scripts/render_all.sh" lesson.json out "$F"
 cd "$ROOT/pilot/middle-school"   && bash "$PLAN/scripts/render_all.sh" lesson.json out "$F"
@@ -134,7 +135,7 @@ python .claude/skills/hwpx/scripts/roundtrip_hwpx.py <파일...> --outdir <임�
 | F2 | charPr/paraPr/borderFill 참조 | 미정의 서식 참조 |
 | F3 | 라틴 본문 폰트 | CO2·25℃가 고정폭(Consolas)으로 인쇄 |
 | F4 | 목록 내어쓰기 | 두 줄 목록 항목이 글머리보다 왼쪽으로 튐 |
-| F5 | 콜아웃 kind별 테두리색 | 성취기준/과제/교사노트가 구분 안 됨 |
+| F5 | 콜아웃 kind별 테두리색 — 짝 HTML에 쓰인 kind마다 그 색 테두리를 실제로 참조하는 표가 있는가 | 성취기준/과제/교사노트가 구분 안 됨 |
 | F6 | repeatHeader | 명렬표가 쪽 넘김에서 머리행 소실 |
 | F7 | 표 폭 == 본문 폭 | 표·콜아웃 오른쪽 11% 여백 |
 | F8 | 쪽번호 | 여러 장 학습지 순서 관리 불가 |
