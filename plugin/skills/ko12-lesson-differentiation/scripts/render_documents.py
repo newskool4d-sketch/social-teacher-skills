@@ -146,8 +146,16 @@ def main() -> int:
         print("error: no `documents` array in input", file=sys.stderr)
         return 1
     try:
+        if not isinstance(docs, list) or not all(isinstance(d, dict) for d in docs):
+            raise ValueError("documents는 문서 객체의 목록이어야 함")
         stems = doc_filenames(docs)
         check_tier_tasks(docs)
+        # 파일을 하나라도 쓰기 전에 모든 문서의 구조를 검사한다 — 오타 난 type·키가
+        # 블록을 조용히 지우거나, 앞 문서만 쓰고 멈추는 일을 막는다.
+        from lesson_common import expand_document
+        for doc in docs:
+            full = build_doc(source, doc)
+            expand_document(full, full["audience"])
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

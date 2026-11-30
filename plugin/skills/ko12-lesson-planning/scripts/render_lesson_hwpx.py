@@ -1079,7 +1079,13 @@ def main() -> int:
         docs = [dict(source, id=source.get("id", Path(args.json_path).stem))]
         source = {"shared": source.get("shared", {}), "theme": source.get("theme")}
     try:
+        if not isinstance(docs, list) or not all(isinstance(d, dict) for d in docs):
+            raise ValueError("documents는 문서 객체의 목록이어야 함")
         stems = doc_filenames(docs)
+        # 파일을 쓰기 전에 모든 문서의 구조를 검사한다 (render_documents와 같은 검사).
+        for entry in docs:
+            merged = build_doc(source, entry)
+            expand_document(merged, merged["audience"])
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
