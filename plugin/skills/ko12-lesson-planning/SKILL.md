@@ -113,6 +113,14 @@ Teacher language only — name what the teacher is getting, never tool names, fi
 
 ---
 
+**Execution order.** The steps are numbered by topic, not by when they run: Step 0 (route) →
+Step 1 (clarify, asked together with the *draft offer* described in Step 4) → Step 2 (ground in
+standards) → Step 3 (build the lesson design — nothing is written to a file or the chat yet) →
+Step 4 (show the draft, only if the teacher took the offer) → Step 5 (write and deliver the
+package). **Skip the draft offer** when the teacher already asked for the finished files ("바로
+만들어 줘", "파일로 주세요") or when this run has no way to ask (a non-interactive run) — go
+straight to the full package.
+
 ## Step 1 — Clarify
 
 Read the subject file first — its clarify section defines the priorities and defaults. We
@@ -185,9 +193,9 @@ questions when there are any and asked on its own when there aren't.
   아니면 빠른 초안을 먼저 보시겠어요?*
 - Options: **바로 만들어 주세요** · **초안 먼저 볼게요** — 수업의 뼈대를 채팅에서 한눈에
 
-**The full packet is the default.** Declining, not answering, or anything like "proceed
-with your defaults" runs Steps 2–3 and goes straight to Step 5; the draft happens only on
-a clear yes.
+**The full packet is the default.** Declining, a next teacher message that moves on without
+answering the offer, or anything like "proceed with your defaults" runs Steps 2–3 and goes
+straight to Step 5; the draft happens only on a clear yes.
 
 **The draft (on a yes) is built on Steps 2–3, never instead of them.** Run Step 2 in
 full — every KG call, exactly as written — and Step 3 before sketching anything. A draft
@@ -293,24 +301,24 @@ because every part agrees with every other part:
   best (5e).
 - A task worded in two places (plan's "Students see" and the student page) uses identical
   wording in both.
-- Student tasks match the skill the standard names, in both directions. Decoding, spelling,
-  and writing skills happen on paper — students read and write real words on a student page.
-  Listening and speaking skills get spoken, pointed, sorted, drawn, or circled responses.
+- Student tasks match the skill the standard names, in both directions. Source-reading and
+  writing skills happen on paper — students read the actual source and write their own
+  sentences on a student page. Discussion skills get spoken responses the teacher can hear.
   The lesson's scope statement binds every task that follows it.
 - Scripts and worked examples are final say-aloud text: every step decided before it lands
   on the page, exactly what the teacher says.
 - Exit-ticket sort buckets partition the answers: each example response fits exactly one
-  bucket, and equivalent forms of one answer (17 + 24 = ? and 24 + 17 = ?) sit in the same
-  bucket together.
+  bucket, and equivalent forms of one answer (the same claim citing 자료 가 first or 자료 나 first)
+  sit in the same bucket together.
 - An answer space mirrors its ask: rows match the count requested, and every box sits under
   a prompt naming what goes in it.
-- Number pairs inside a sentence are plain text ("2 → 10, 5 → 25"); a table is always its
-  own block.
+- Year–event pairs inside a sentence are plain text ("1960 → 4·19 혁명"); a table is always
+  its own block.
 
 **Reading level and workload.** Student-facing text reads at the students' reading level —
-which the teacher may state separately from the grade ("my 6th graders read at a 2nd–4th
-grade level" means grade-6 content carried in sentences a 2nd–4th grade reader can read:
-short sentences, everyday words, one instruction at a time). Size the student work to the
+which the teacher may state separately from the grade ("우리 반 중2는 읽기가 초5–6 수준이에요"
+means grade-8 content carried in sentences a 초5–6 reader can read: short sentences, everyday
+words, one instruction at a time). Size the student work to the
 class period: a typical student finishes the worksheet in the minutes its phase allows.
 Say "home language," not a specific language, and print translations only into a language
 the teacher has named.
@@ -357,7 +365,7 @@ Write ONE `lesson.json` with two top-level keys: `shared` and `documents`.
 
 **`shared` is a content registry.** It always carries the lesson identity — `grade`,
 `subject`, `duration`, `standard_code`, `standard_text` (and `curriculum`,
-`prerequisite_standard`, `smps[]` when applicable). Beyond that, register any content that
+`prerequisite_standard` when applicable). Beyond that, register any content that
 appears on more than one page under a key you choose: a problem as `p1`, a source as
 `stamp_act_petition`, a data set as `prices_table`. A key's
 value can be a string, a single block, a list of blocks, or a faceted object
@@ -411,28 +419,33 @@ can be written inline.
 ```
 shared:
   grade, subject, duration, standard_code, standard_text          (required identity)
-  curriculum?, prerequisite_standard?, smps[]?
+  curriculum?, prerequisite_standard?
   <any key you choose>: string
                       | block | block[]
                       | {teacher: …, student: … or null, stimulus?: block[]}
   (only `standard` is special — it assembles standard_code+standard_text)
 documents[]: {id, audience: teacher|student (required — a missing one stops the render),
               eyebrow, title, meta?, theme?, sections[]: {heading, color?, blocks[]}}
+```
+
+<!-- shared:block-types — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
+```
 block types:
   {type: from_shared, key, label?}
-  {type: instructions, text}
-  {type: paragraph, text} | {type: labeled, label, text}
+  {type: paragraph, text} | {type: labeled, label, text} | {type: instructions, text}
   {type: callout, kind: special|student-task|teacher-note|student-note, label, text}
   {type: h2|h3, text} | {type: list, label?, ordered?, items[]}
+  {type: checklist, label?, items[]} | {type: fill_in, label?, size: short|med|long}
   {type: phase_header, name, minutes} | {type: cards, items[{title, text}]}
-  {type: table|data_table, headers[]?, rows[[]], display?: large}
+  {type: table|data_table, headers[]?, rows[[]], display?: large, empty_row_height_pt?}
   {type: fill_table, headers[], blank_rows?: int, rows?: row[] (a row with text is a
    worked example, [] a blank row), row_height_pt?}
-  {type: number_line, min, max, ticks?, marks[]?}
+  {type: number_line, min, max, ticks? (max 100), marks[]?}
   {type: source_card, title, author?, date?, origin?, excerpt}
-  {type: answer_box, height_pt?, ruled?} | {type: page_break}
-  {type: group, blocks[]} | {type: columns, left[], right[]}
+  {type: workspace|answer_box, size?: small|med|large, height_pt?, ruled?}
+  {type: group, blocks[]} | {type: columns, left[], right[]} | {type: page_break}
 ```
+<!-- /shared:block-types -->
 
 `references/example_lesson.json` is a filled-in worked example. Keep writing tight; no emoji
 in JSON content. The density rules above apply to every text field, with the exceptions
@@ -460,7 +473,7 @@ printed on it.
 | `fill_table` | An organizer students write into — observation log, comparison grid, evidence collector. `rows` as a count gives blank rows; `rows` as a list mixes filled and blank — `[["cap","cape"], [], []]` shows a worked first row, then write-in space, and `[["Shell", "", ""]]` gives a labeled row with blank cells students write in (say what goes in the blank — a ✓, yes/no, a word — in the instruction line above). |
 | `number_line` | A drawn number line (`min`, `max`, `ticks`, optional `marks`). `ticks` omitted defaults to 10 evenly spaced segments; `ticks` is capped at 100; `ticks: 0` draws a bare line with only the `min`/`max` end labels and no tick marks, for students to partition themselves. |
 | `source_card` | A primary or secondary source excerpt students read: title/author/date + the excerpt text. |
-| `answer_box` | Writing space after a task. With no `height_pt` it sizes itself to the grade band (K-2 ~200pt, 3-5 ~150pt, 6-8 ~130pt, 9-12 ~116pt). K-5 boxes draw ruled handwriting lines; `ruled: true` draws lines at any grade — the surface for answers of composed sentences — and `ruled: false` gives open space for drawing or model-sketching. A task answered in a `fill_table` or on a `number_line` already has its surface. |
+| `answer_box` | Writing space after a task. With no `height_pt` it sizes itself to the grade group (초1–2 200pt / 초3–4 150pt / 초5–6 130pt(줄노트) / 중 130pt / 고 116pt). Elementary boxes draw ruled handwriting lines; `ruled: true` draws lines at any grade — the surface for answers of composed sentences — and `ruled: false` gives open space for drawing or model-sketching. A task answered in a `fill_table` or on a `number_line` already has its surface. |
 | `group` | Keeps a task's prompt, stimulus, supports, and answer box together so a page break never separates them. |
 
 ### 5b. Render every document — one command, same turn
