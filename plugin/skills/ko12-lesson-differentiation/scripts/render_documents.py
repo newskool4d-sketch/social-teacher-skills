@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # Copyright 2026 Anthropic, PBC
 # Copyright 2026 Learning Commons
+# Copyright 2026 social-teacher-skills contributors
+# 원본: anthropics/k12-teacher-skills v0.6.0 — science-teacher-skills를 거쳐 이 저장소에서 수정함
+#        (변경 내역은 CHANGELOG.md와 git 이력)
 # SPDX-License-Identifier: Apache-2.0
 
 """Render every document in a multi-document source JSON to HTML (and/or md, txt).
@@ -102,13 +105,16 @@ def doc_filenames(docs: list[dict]) -> list[str]:
     separators and anything outside [A-Za-z0-9_-]; a missing id becomes document_N.
     Every renderer uses this, so twins share a name; duplicate stems stop the render
     (the second document would silently overwrite the first)."""
-    stems = []
+    stems, seen = [], set()
     for i, doc in enumerate(docs):
         raw = str(doc.get("id") or f"document_{i + 1}")
-        stem = re.sub(r"[^A-Za-z0-9_\-]", "_", Path(raw).name) or f"document_{i + 1}"
-        if stem in stems:
-            raise ValueError(f"문서 파일명 중복: {stem!r} — documents[]의 id를 서로 다르게, "
-                             "영문·숫자·밑줄로 쓸 것")
+        # 한글 id는 그대로 둔다 — Windows 파일명 금지 문자·제어문자·공백만 밑줄로.
+        stem = re.sub(r"[^0-9A-Za-z_\-\uac00-\ud7a3]", "_", Path(raw).name).strip("._") \
+            or f"document_{i + 1}"
+        if stem.casefold() in seen:   # Windows는 대소문자만 다른 파일을 덮어쓴다
+            raise ValueError(f"문서 파일명 중복: {stem!r} (원래 id {raw!r}) — documents[]의 id를 "
+                             "서로 다르게 쓸 것(대소문자만 다른 것도 같은 이름으로 본다)")
+        seen.add(stem.casefold())
         stems.append(stem)
     return stems
 
@@ -145,7 +151,12 @@ def main() -> int:
         print(f"error: unknown format(s) {unknown} — use html, md, txt", file=sys.stderr)
         return 1
 
-    source = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    from lesson_common import load_source
+    try:
+        source = load_source(args.input)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     docs = source.get("documents", [])
     if not docs:
         print("error: no `documents` array in input", file=sys.stderr)

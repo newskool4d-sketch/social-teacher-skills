@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Copyright 2026 Anthropic, PBC
 # Copyright 2026 Learning Commons
+# Copyright 2026 social-teacher-skills contributors
+# 원본: anthropics/k12-teacher-skills v0.6.0 — science-teacher-skills를 거쳐 이 저장소에서 수정함
+#        (변경 내역은 CHANGELOG.md와 git 이력)
 # SPDX-License-Identifier: Apache-2.0
 
 # Render all four artifacts (teacher plan + three tier worksheets) from one
@@ -20,6 +23,17 @@ outdir="${2:?usage: render_all.sh DIFFERENTIATION_JSON OUTPUT_DIR [FORMATS]}"
 # 출력 형식: 쉼표 목록. 기본은 html·txt·md, hwpx는 요청할 때만 (예: html,txt,md,hwpx).
 formats="${3:-html,txt,md}"
 here="$(cd "$(dirname "$0")" && pwd)"
+# Python 3 해석기 — python.org 설치본 Windows에는 python3가 없을 수 있다.
+PY=""
+for cand in python3 python; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null; then
+    PY="$cand"; break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "error: Python 3를 찾을 수 없음 — 문서를 만들려면 Python 3(3.8 이상)가 필요하다" >&2
+  exit 3
+fi
 
 text_formats=""
 want_hwpx=0
@@ -40,22 +54,26 @@ fi
 
 mkdir -p "$outdir"
 # 문서별 출력 파일명(정제된 id) — 게이트·한글 엔진은 이번 실행에서 쓴 파일만 다룬다.
-# documents[]가 없는 단일 문서 JSON이면 비어 있다 — 그때는 outdir 전체를 다룬다(예전 동작).
-stems="$( (python3 "$here/render_documents.py" "$json" --list-ids 2>/dev/null || true) | tr -d '\r')"
+# 목록을 못 얻으면(JSON 오류·id 중복·수준 불일치 등) 여기서 멈춘다 — 빈 목록으로 진행하면
+# 게이트와 한글 재저장이 출력 폴더의 모든 hwpx로 번진다.
+if ! stems="$("$PY" "$here/render_documents.py" "$json" --list-ids)"; then
+  exit 1
+fi
+stems="$(printf '%s' "$stems" | tr -d '\r')"
 if [ -n "$text_formats" ]; then
-  python3 "$here/render_documents.py" "$json" --outdir "$outdir" --formats "$text_formats"
+  "$PY" "$here/render_documents.py" "$json" --outdir "$outdir" --formats "$text_formats"
 fi
 if [ "$want_hwpx" -eq 1 ]; then
-  python3 "$here/render_lesson_hwpx.py" "$json" --outdir "$outdir"
+  "$PY" "$here/render_lesson_hwpx.py" "$json" --outdir "$outdir"
   # 최소 품질 게이트: 구조·인코딩·영어 크롬·마크다운 리터럴. 실패하면 여기서 멈춘다 —
   # 게이트에 걸린 산출물은 교사에게 전달하지 않는다. (전체 검사는 저장소의
   # tests/check_hwpx_quality.py — hwpx-quality-loop 참고.)
   # shellcheck disable=SC2086  # stems는 [A-Za-z0-9_-]만 — 단어 분리가 안전하다
-  python3 "$here/check_hwpx_min.py" "$outdir" $stems
+  "$PY" "$here/check_hwpx_min.py" "$outdir" $stems
   # 출력 엔진: 설치된 한글이 기본(HWPX_ENGINE=auto) — 한글로 열어 다시 저장한다.
   # 한글이 없거나 실패하면 위에서 게이트를 통과한 Python 산출물을 그대로 쓴다.
   # shellcheck disable=SC2086
-  python3 "$here/hancom_engine.py" "$outdir" $stems --engine "${HWPX_ENGINE:-auto}"
+  "$PY" "$here/hancom_engine.py" "$outdir" $stems --engine "${HWPX_ENGINE:-auto}"
 fi
 
 # 이전 실행의 잔여물(문서를 빼거나 이름을 바꾼 뒤, 또는 이번에 요청하지 않은 형식)은

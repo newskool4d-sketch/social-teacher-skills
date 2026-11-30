@@ -1,5 +1,8 @@
 # Copyright 2026 Anthropic, PBC
 # Copyright 2026 Learning Commons
+# Copyright 2026 social-teacher-skills contributors
+# 원본: anthropics/k12-teacher-skills v0.6.0 — science-teacher-skills를 거쳐 이 저장소에서 수정함
+#        (변경 내역은 CHANGELOG.md와 git 이력)
 # SPDX-License-Identifier: Apache-2.0
 
 """Shared-content helpers used by all artifact renderers.
@@ -777,7 +780,8 @@ def normalize_text(text) -> str:
     return t
 
 
-_MD_TOKEN = re.compile(r"(\*\*.+?\*\*|(?<!\*)\*(?!\s).+?(?<!\s)\*(?!\*)|\n)")
+# 기울임은 여는 * 앞과 닫는 * 뒤가 영숫자가 아닐 때만 — "P*Q", "2*3=6"의 *는 그대로 둔다.
+_MD_TOKEN = re.compile(r"(\*\*.+?\*\*|(?<![A-Za-z0-9*])\*(?!\s).+?(?<!\s)\*(?![A-Za-z0-9*])|\n)")
 
 
 def md_tokens(text) -> list:
@@ -864,6 +868,24 @@ def _str_list(v) -> list[str]:
     if isinstance(v, (list, tuple)):
         return [str(x) for x in v if x is not None]
     return [str(v)]
+
+
+def load_source(path) -> dict:
+    """입력 JSON을 읽는다. BOM이 있어도 받고, 인코딩·문법 오류는 위치가 담긴 한 줄
+    ValueError로 바꾼다(원시 traceback 대신 'error: …'로 보고되게)."""
+    import json
+    from pathlib import Path as _Path
+    try:
+        text = _Path(path).read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError(f"{path}: UTF-8로 저장된 파일이 아님 — UTF-8로 다시 저장할 것") from None
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{path}: JSON 문법 오류 — {e.lineno}행 {e.colno}열: {e.msg}") from None
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: 최상위 값은 객체여야 함 (받은 값: {type(data).__name__})")
+    return data
 
 
 def utf8_stdio() -> None:

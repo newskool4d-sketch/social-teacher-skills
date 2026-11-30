@@ -389,6 +389,14 @@ def check_file(path: Path) -> Report:
     rep = Report(path)
     try:
         with zipfile.ZipFile(path) as zf:
+            names = set(zf.namelist())
+            missing = [n for n in ("mimetype", "META-INF/container.xml", "Contents/content.hpf",
+                                   "Contents/header.xml", "Contents/section0.xml")
+                       if n not in names]
+            if missing:
+                # 필수 파일이 없으면 이후 검사는 KeyError로 죽는다 — 한 줄 FAIL로 보고하고 멈춘다.
+                rep.fail("S0", f"필수 엔트리 없음: {', '.join(missing)}")
+                return rep
             check_structure(zf, rep)
             check_format(zf, rep)
             check_content(zf, rep)
