@@ -126,7 +126,8 @@ straight to the full package.
 Read the subject file first — its clarify section defines the priorities and defaults. We
 usually ask 0–2 clarifying questions — your judgment on what's relevant; the subject
 file's priorities rank which missing answers matter most. Apply the defaults silently for
-everything you don't ask about.
+everything you don't ask about. (The one default you do mention is the learner-support one, in
+the closing message of the first delivery — Step 5c.)
 
 The **draft offer** (see *Step 4 — The draft offer* below) travels with this message's questions
 as its own separate question — output logistics, not lesson content, so it doesn't count
@@ -259,6 +260,11 @@ code in any teacher-facing message. Say *"수업안이 준비됐어요 — 학�
 applies to every turn: presenting artifacts, the satisfaction ask, revision summaries, and
 error messages (if generation fails, say the documents couldn't be created — not that a
 script or JSON failed).
+The finished documents go by their names too — "수업안", "학생 학습지", "관찰 기록표" — never by file name or
+extension (`lesson_plan.html`). When files cannot be attached in this conversation, give the folder
+location once and let the names do the rest: *"네 문서는 모두 이 폴더에 있어요. 인쇄는 웹 문서로 하시면
+됩니다."* Names of programs or libraries you work with stay out as well, in progress notes too (the
+one exception is the missing-Python message in §5b).
 
 **Density rules — defaults for every document.** A source excerpt, an interpretation or
 data table whose cells carry evidence, and an answer key may run past the word counts below
@@ -387,7 +393,8 @@ vocabulary list, a misconceptions table, an exit-ticket sort are blocks you comp
 Include at minimum:
 
 - `id: "lesson_plan"` (`audience: "teacher"`) — the subject file's section structure.
-- `id: "observation_template"` (`audience: "teacher"`) — how-to-use, look-fors,
+- `id: "observation_template"` (`audience: "teacher"`) — how-to-use (with the one line that
+  says what the category prefix is for — wording in the subject file), look-fors,
   misconceptions, a `fill_table` for student notes, and the exit-ticket sort.
 - `id: "student_materials"` (`audience: "student"`) — for social studies and history the
   subject file decides, and its default is to include it (초3–4 as pictures plus one-line
@@ -536,7 +543,7 @@ entirely, say so clearly — do not silently fall back to a chat-only delivery.
 
 ### 5c. The satisfaction ask + iteration options (every output turn)
 
-End the turn with EXACTLY ONE closing message that does three things, in this order:
+End the turn with EXACTLY ONE closing message that does these things, in this order:
 
 1. **If Materials names equipment the classroom has that a paper version can stand in
    for** — a wall map, photo cards, a classroom atlas — lead with a bolded offer to print it:
@@ -545,15 +552,27 @@ End the turn with EXACTLY ONE closing message that does three things, in this or
    Anything whose content this lesson wrote — word cards, a
    source excerpt, a sorting mat with this lesson's categories — already ships with
    the package.
-2. Asks whether the teacher is satisfied with **every artifact produced** or wants changes —
+2. **Learner support (first delivery turn only).** In the chat message itself — a line printed in
+   the lesson plan does not count:
+   - The teacher gave no student specifics (or said there is nothing special): say that the materials
+     use 보편적 학습 설계 defaults, name one or two that are really in these documents, and invite
+     specifics — e.g. *"따로 말씀하신 학생 정보가 없어서 모두의 학습지에 낱말 풀이와 문장 틀을 넣었어요. 한국어
+     지원이 필요한 학생이나 개별화교육계획, 진단 자료가 있으면 이름 없이 알려 주세요."*
+   - The teacher gave specifics: say concretely how the materials reflect them, without repeating a
+     name or diagnosis. The general sentence above does not stand in for this.
+3. Asks whether the teacher is satisfied with **every artifact produced** or wants changes —
    e.g. *"수업안, 학생 자료, 관찰 템플릿을 살펴봐 주세요 — 고치고 싶은 부분이 있나요?"*
    Do not skip the ask.
-3. Offers 3–4 high-leverage, **specific** iteration options customized to the subject and
-   topic. Do not write "let me know if you want changes" — that's a non-offer. For example,
-   for a middle-school social studies inquiry lesson: *"(1) 자료 묶음에 사료 1종 추가, (2)
-   수준별 학생 자료 3종(가·나·다 모둠) 분화, (3) 정리 문항을 형성 평가 문항 2개로 확장, (4) 과정중심평가
-   기록지 추가 — 어느 쪽이 도움이 될까요?"* If this turn did not produce 한글 documents,
-   one of the options is to also deliver them as editable 한글(HWPX) files.
+4. Offers **at least three** high-leverage iteration options that belong to **this** lesson: each
+   names one of its sources, tasks, issues, or student products, so it would make no sense under
+   a different lesson. Do not write "let me know if you want changes" — that's a non-offer — and do
+   not fill the list from a general menu: ✗ *"수준별 3종으로 나누기"*, *"정리 문항 늘리기"*, *"더 쉽게 다듬기"*.
+   A leveled set or a 과정중심평가 record counts only when it says which task it changes and how. For
+   example, after a middle-school lesson on 인권 침해와 구제: *"(1) 자료 나를 우리 지역에서 있었던 구제 사례로 바꾸기,
+   (2) 구제 기관을 고르는 2번 과제에서 막히는 학생을 위해 세 기관이 하는 일을 견준 표 넣기, (3) 진정서 쓰기를
+   다음 시간 모의 상담으로 잇기 — 어느 쪽이 도움이 될까요?"* If this turn did not produce 한글
+   documents, add one more option: the same documents as editable 한글(HWPX) files. It comes on top
+   of the three, not in place of one.
 
 ### 5d. Revisions — one edit, every artifact stays in sync
 
