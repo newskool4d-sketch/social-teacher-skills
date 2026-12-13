@@ -14,10 +14,12 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -229,6 +231,39 @@ def main() -> int:
                 shutil.rmtree(p, ignore_errors=True)
         checks["한글 시간 초과 + 임시 파일 잠김 → 폴백"] = (
             len(status) == 1 and all("시간 초과" in v for v in status.values()))
+
+        # 품질 검사기 F11: 한글은 저장할 때 표 전체 높이만 실제 배치값으로 바꾼다 — 그것은
+        # 통과시키되, 내장 렌더러 산출물의 어긋남과 행 안의 셀 높이 불일치는 계속 잡는다.
+        from check_hwpx_quality import Report, check_format
+        built = tmp / "formula_hwpx" / "lesson_plan.hwpx"
+
+        def f11(app=None, table=False, cell=False):
+            out = tmp / "f11.hwpx"
+            with zipfile.ZipFile(built) as src, zipfile.ZipFile(out, "w") as dst:
+                for info in src.infolist():
+                    body = src.read(info.filename).decode("utf-8")
+                    if app and info.filename == "version.xml":
+                        body = re.sub(r' application="[^"]*"', f' application="{app}"', body)
+                    if info.filename == "Contents/section0.xml":
+                        if table:   # 표의 hp:sz — 셀 크기는 hp:cellSz라 걸리지 않는다
+                            body = re.sub(r'(<hp:sz [^>]*?height=")(\d+)',
+                                          lambda m: m[1] + str(int(m[2]) + 777), body)
+                        if cell:   # 둘째 칸 하나만 — 같은 행의 첫째 칸과 어긋난다
+                            body = re.sub(r'(colAddr="1".*?<hp:cellSz [^>]*?height=")(\d+)',
+                                          lambda m: m[1] + str(int(m[2]) + 777), body,
+                                          count=1, flags=re.S)
+                    dst.writestr(info.filename, body)
+            rep = Report(out)
+            with zipfile.ZipFile(out) as zf:
+                check_format(zf, rep)
+            return [m for m in rep.fails if m.startswith("F11")]
+        hangul_app = "Hancom Office Hangul"
+        checks["F11: 내장 산출물 통과"] = not f11()
+        checks["F11: 내장 산출물의 표 높이 어긋남을 잡음"] = bool(f11(table=True))
+        checks["F11: 모르는 프로그램이 저장한 파일도 검사"] = bool(f11("Other App", table=True))
+        checks["F11: 한글이 바꾼 표 전체 높이는 통과"] = not f11(hangul_app, table=True)
+        checks["F11: 한글 재저장본의 행 안 셀 높이 불일치를 잡음"] = any(
+            "셀 높이 불일치" in m for m in f11(hangul_app, cell=True))
 
         from lesson_common import ALIASES, BLOCK_TYPES, _BLOCK_KEYS
         checks["모든 블록 타입에 키 목록이 있음"] = (
