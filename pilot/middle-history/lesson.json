@@ -211,7 +211,8 @@
               "type": "list",
               "label": "준비물",
               "items": [
-                "학생 학습지 — 학생 1인 1장 (사료 가·나와 연표가 실려 있음)",
+                "사료 묶음 — 학생 1인 1장 (사료 가·나가 실려 있음)",
+                "학생 학습지 — 학생 1인 1장 (연표가 실려 있음)",
                 "관찰 기록표 — 교사용 1장",
                 "칠판 또는 화이트보드"
               ]
@@ -291,7 +292,7 @@
             { "type": "phase_header", "name": "사료 읽기", "minutes": 15 },
             {
               "type": "paragraph",
-              "text": "학습지를 배부합니다(2분). 사료 가와 사료 나가 모두 학습지에 실려 있습니다. 사료마다 출처를 먼저 확인한 뒤 내용 파악으로 넘어가게 합니다 — 출처 확인을 건너뛰면 사료를 교과서 지문처럼 읽게 됩니다."
+              "text": "사료 묶음을 배부합니다(2분). 사료 가와 사료 나가 모두 사료 묶음에 실려 있습니다. 사료마다 출처를 먼저 확인한 뒤 내용 파악으로 넘어가게 합니다 — 출처 확인을 건너뛰면 사료를 교과서 지문처럼 읽게 됩니다."
             },
             { "type": "from_shared", "key": "source_pair_rationale" },
             { "type": "h3", "text": "사료 읽기 발문" },
@@ -384,6 +385,27 @@
       ]
     },
     {
+      "id": "source_packet",
+      "audience": "student",
+      "eyebrow": "중학교 3학년 역사 · [9역13-03]",
+      "title": "사료 묶음 — 두 헌법 조문과 1995년의 법",
+      "meta": "모둠: ____________    이름: ____________________",
+      "sections": [
+        {
+          "heading": "사료 가",
+          "blocks": [{ "type": "from_shared", "key": "source_a" }]
+        },
+        {
+          "heading": "사료 나",
+          "blocks": [{ "type": "from_shared", "key": "source_b" }]
+        },
+        {
+          "heading": "읽는 방법",
+          "blocks": [{ "type": "paragraph", "text": "학습지와 함께 읽으세요." }]
+        }
+      ]
+    },
+    {
       "id": "student_materials",
       "audience": "student",
       "eyebrow": "중학교 3학년 역사 · [9역13-03]",
@@ -393,6 +415,7 @@
         {
           "heading": "오늘의 질문",
           "blocks": [
+            { "type": "paragraph", "text": "사료 가와 사료 나는 사료 묶음에 있습니다." },
             { "type": "from_shared", "key": "supporting_question" },
             {
               "type": "group",
@@ -404,10 +427,8 @@
           ]
         },
         {
-          "heading": "사료",
+          "heading": "연표",
           "blocks": [
-            { "type": "from_shared", "key": "source_a" },
-            { "type": "from_shared", "key": "source_b" },
             { "type": "h3", "text": "두 사료가 놓인 자리" },
             { "type": "from_shared", "key": "timeline_student" }
           ]

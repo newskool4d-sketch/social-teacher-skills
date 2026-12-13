@@ -220,6 +220,20 @@ _IDENTITY_KEYS = {"grade", "subject", "duration", "curriculum", "standard_code",
                   "standard_text", "prerequisite_standard", "smps"}
 
 
+# shared 값의 facet 이름 — 이 밖의 키는 오타로 본다.
+_FACET_KEYS = ("teacher", "student", "stimulus")
+
+
+def _reject_unknown_keys(obj: dict, known, what: str, legacy=()) -> None:
+    """렌더러가 읽지 않는 키에 내용이 들어 있으면 멈춘다. 조용히 버리면 출처·제목·과제가 빠진
+    문서가 오류 없이 나간다. 빈 값(null·빈 문자열·빈 목록)은 잃을 내용이 없으므로 넘어간다."""
+    bad = [str(k) for k in obj
+           if k not in known and k not in legacy and obj[k] not in (None, "", [], {})]
+    if bad:
+        raise ValueError(f"알 수 없는 {what} 키 {', '.join(map(repr, sorted(bad)))} — "
+                         f"쓸 수 있는 키: {', '.join(known) or '(없음)'}")
+
+
 def _is_block(v) -> bool:
     return isinstance(v, dict) and ("type" in v or "blocks" in v)
 
@@ -234,10 +248,10 @@ def _as_blocks(v) -> list[dict]:
     if _is_block(v):
         return [v]
     if isinstance(v, dict) and v.get("items"):
-        return [{"type": "list", **{k: v[k] for k in ("label", "items") if k in v}}]
+        return [{"type": "list", **v}]   # 나머지 키도 실어 보낸다 — 모르는 키는 구조 검증이 잡는다
     if isinstance(v, dict) and v.get("text"):
         btype = "labeled" if v.get("label") else "paragraph"
-        return [{"type": btype, **{k: v[k] for k in ("label", "text") if k in v}}]
+        return [{"type": btype, **v}]
     if isinstance(v, list) and v and all(_is_block(x) for x in v):
         return list(v)
     if isinstance(v, list) and any(isinstance(x, (dict, list)) for x in v):
@@ -331,8 +345,10 @@ def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
         return [{"type": "paragraph", "text": str(val)}]
 
     try:
-        if isinstance(val, dict) and not _is_block(val) and (
-                "teacher" in val or "student" in val or "stimulus" in val):
+        if isinstance(val, dict) and not _is_block(val) and any(k in val for k in _FACET_KEYS):
+            # {"teacher": …, "students": …}처럼 facet 이름이 틀리면 학습지에서 과제가 통째로
+            # 사라진다 — null·부재 facet은 "찍지 않음"이라는 뜻이라 렌더 결과로는 구분되지 않는다.
+            _reject_unknown_keys(val, _FACET_KEYS, "facet")
             out = _faceted(val, audience)
         else:
             out = _as_blocks(val)
@@ -377,11 +393,12 @@ def expand_blocks(blocks: list, shared: dict, audience: str = "teacher",
             continue
         btype = blk.get("type")
         if btype == "from_shared":
+            _reject_unknown_keys(blk, ("type", "key", "label"), "from_shared")
             out.extend(expand_blocks(
                 expand_from_shared(blk.get("key", ""), shared, audience, blk),
                 shared, audience, _depth + 1))
         elif btype == "columns":
-            out.append({"type": "columns",
+            out.append({**blk,
                         "left": expand_blocks(blk.get("left", []), shared, audience, _depth),
                         "right": expand_blocks(blk.get("right", []), shared, audience, _depth)})
         elif btype == "group":
@@ -538,6 +555,31 @@ _REQUIRED = {
 _TEXT_KEYS = ("text", "label", "name", "title", "excerpt", "author", "date", "origin",
               "body", "content")
 
+# 타입별로 렌더러가 읽는 키(SKILL.md 5a 스키마). 새 필드를 렌더러에 더하면 여기에도 더한다.
+_WORKSPACE_KEYS = ("size", "height_pt", "ruled")
+_BLOCK_KEYS = {
+    "paragraph": ("text",), "labeled": ("label", "text"), "instructions": ("text",),
+    "h1": ("text",), "h2": ("text",), "h3": ("text",),
+    "list": ("label", "ordered", "items"), "checklist": ("label", "items"),
+    "callout": ("kind", "label", "text"), "cards": ("items",), "fill_in": ("label", "size"),
+    "phase_header": ("name", "minutes"), "group": ("blocks",), "workspace": _WORKSPACE_KEYS,
+    "labeled_box": ("label",) + _WORKSPACE_KEYS, "page_break": (), "columns": ("left", "right"),
+    "table": ("headers", "rows", "display", "empty_row_height_pt"),
+    "fill_table": ("headers", "blank_rows", "rows", "row_height_pt"),
+    "source_card": ("title", "author", "date", "origin", "excerpt"),
+    "number_line": ("min", "max", "ticks", "marks"),
+}
+# 스키마에는 없지만 렌더러가 받아 주는 옛 키 — 오류로 보지 않되 안내문에는 싣지 않는다.
+_LEGACY_BLOCK_KEYS = {
+    "checklist": ("ordered",), "callout": ("role", "style", "body", "content"),
+    "table": ("row_height_pt",), "fill_table": ("cols", "empty_row_height_pt", "display"),
+    "source_card": ("text",),
+}
+_SECTION_KEYS = ("heading", "blocks", "color")
+_DOC_KEYS = ("id", "audience", "eyebrow", "title", "meta", "theme", "sections", "footer_note")
+_LEGACY_DOC_KEYS = ("shared", "subject", "grade", "duration", "curriculum", "materials",
+                    "standard_code", "standard_text", "prerequisite_standard", "smps")
+
 
 def _doc_name(data: dict) -> str:
     return f"문서 {str(data.get('id') or data.get('title') or '(id 없음)')!r}"
@@ -554,6 +596,10 @@ def validate_structure(data: dict) -> None:
     if not isinstance(sections, list) or not sections:
         hint = " ('section'이 아니라 'sections')" if "section" in data else ""
         raise ValueError(f"{name}: sections는 비어 있지 않은 목록이어야 함{hint}")
+    try:
+        _reject_unknown_keys(data, _DOC_KEYS, "문서", _LEGACY_DOC_KEYS)
+    except ValueError as e:
+        raise ValueError(f"{name}: {e}") from None
     for si, s in enumerate(sections, 1):
         if not isinstance(s, dict):
             raise ValueError(f"{name} 섹션 {si}: 객체여야 함 (받은 값: {type(s).__name__})")
@@ -562,6 +608,10 @@ def validate_structure(data: dict) -> None:
             raise ValueError(f"{name} 섹션 {si}: blocks는 목록이어야 함{hint}")
         if not _is_scalar(s.get("heading")):
             raise ValueError(f"{name} 섹션 {si}: heading은 문자열이어야 함")
+        try:
+            _reject_unknown_keys(s, _SECTION_KEYS, "섹션")
+        except ValueError as e:
+            raise ValueError(f"{name} 섹션 {si}: {e}") from None
 
 
 def validate_blocks(blocks, where: str) -> None:
@@ -586,6 +636,15 @@ def validate_blocks(blocks, where: str) -> None:
                 if not any(k in blk for k in alts):
                     raise ValueError(f"{at} ({raw}): 필수 필드 없음 — {' 또는 '.join(alts)} "
                                      f"(받은 키: {', '.join(sorted(blk))})")
+            try:
+                _reject_unknown_keys(blk, _BLOCK_KEYS[t], "블록",
+                                     ("type",) + _LEGACY_BLOCK_KEYS.get(t, ()))
+                if t == "cards" and isinstance(blk["items"], list):
+                    for it in blk["items"]:
+                        if isinstance(it, dict):
+                            _reject_unknown_keys(it, ("title", "text"), "카드 항목")
+            except ValueError as e:
+                raise ValueError(f"{at} ({raw}): {e}") from None
         for k in _TEXT_KEYS:
             if not _is_scalar(blk.get(k)):
                 raise ValueError(f"{at} ({raw}): {k}는 문자열이어야 함 "

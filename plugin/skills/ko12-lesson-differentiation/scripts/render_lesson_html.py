@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from html import escape
 from pathlib import Path
@@ -35,7 +34,7 @@ from lesson_common import (  # noqa: E402
     DEFAULT_THEME, Theme, CALLOUT_KINDS,
     btype as _btype, resolve_callout_kind as _resolve_callout_kind,
     answer_profile, expand_document, build_header, preamble_blocks, coerce_marks,
-    workspace_height, normalize_text, label_text, label_sep, table_row_height,
+    workspace_height, md_tokens, label_text, label_sep, table_row_height,
     coerce_headers, coerce_rows,
 )
 
@@ -43,13 +42,21 @@ FILL_IN_SIZES = {"short": "6em", "med": "14em", "long": "100%"}
 
 
 def md(text) -> str:
-    t = escape(normalize_text(text), quote=True)
-    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
-    t = re.sub(r"(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?!\*)", r"<i>\1</i>", t)
-    # Preserve line structure: text fields use \n for meaningful line breaks (sub-parts,
-    # multi-paragraph callouts). Collapsing them produced unreadable prose blobs.
-    t = re.sub(r"[ \t]*\n[ \t]*", "<br>", t)
-    return t
+    """인라인 마크다운 -> HTML. 해석은 md_tokens 하나로 통일한다 — 여기에 정규식을 따로 두면
+    곱셈 별표("P*Q")처럼 한쪽만 고쳐진 규칙이 형식마다 다른 글자를 낸다."""
+    out = []
+    for part, attrs in md_tokens(text):
+        if attrs.get("break"):
+            # Preserve line structure: text fields use \n for meaningful line breaks (sub-parts,
+            # multi-paragraph callouts). Collapsing them produced unreadable prose blobs.
+            out.append("<br>")
+        elif attrs.get("bold"):
+            out.append(f"<b>{md(part)}</b>")   # 굵은 글 안의 *기울임*까지
+        elif attrs.get("italic"):
+            out.append(f"<i>{escape(part, quote=True)}</i>")
+        else:
+            out.append(escape(part, quote=True))
+    return "".join(out)
 
 
 def answer_space(blk: dict, theme) -> str:

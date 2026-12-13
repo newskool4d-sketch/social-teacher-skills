@@ -4,7 +4,7 @@
 
 사용: python tests/check_render_guard.py   (저장소 루트에서)
 
-오타 난 블록 type·키, 잘못된 값 타입이 든 lesson.json은 파일을 하나도 쓰지 않고
+오타 난 블록 type·키(블록·카드·facet·섹션·문서), 잘못된 값 타입이 든 lesson.json은 파일을 하나도 쓰지 않고
 `error:`로 멈춰야 한다 — 예전에는 해당 블록이 종료코드 0으로 조용히 사라져 답란·자료가
 빠진 학습지가 나갔다. null 값과 문자열·블록 혼합 목록은 'None'이나 Python 표현을 찍지
 않고 렌더되어야 한다. 표준 라이브러리 전용.
@@ -84,6 +84,25 @@ MUST_FAIL = {
     "hwpx_unknown_type": add({"type": "image", "caption": "그림"}),
     "audience_missing": lambda d: d["documents"][1].pop("audience"),
     "audience_typo": lambda d: d["documents"][1].__setitem__("audience", "students"),
+    # 모르는 키 — 내용이 든 채 조용히 버려지던 자리
+    "facet_typo_students": shared_ref({"teacher": "교사 대본", "students": "자료를 읽고 쓰시오"}),
+    "card_item_key_typo": add({"type": "cards", "items": [{"heading": "이해함", "body": "근거"}]}),
+    "callout_title_key": add({"type": "callout", "kind": "teacher-note", "title": "주의",
+                              "text": "본문"}),
+    "source_card_source_key": add({"type": "source_card", "title": "표", "source": "통계청",
+                                   "excerpt": "자료"}),
+    "table_header_typo": add({"type": "table", "header": ["연도"], "rows": [["1987"]]}),
+    "phase_duration_key": add({"type": "phase_header", "name": "도입", "duration": 5}),
+    "answer_box_text_key": add({"type": "answer_box", "text": "여기에 쓰시오"}),
+    "columns_label_key": add({"type": "columns", "label": "견주기", "left": [], "right": []}),
+    "nested_group_key_typo": add({"type": "group", "blocks": [
+        {"type": "paragraph", "text": "본문", "titel": "제목"}]}),
+    "from_shared_key_typo": lambda d: (d["shared"].__setitem__("zz", "본문"), blocks(d).append(
+        {"type": "from_shared", "key": "zz", "labels": "1"})),
+    "shared_text_extra_key": shared_ref({"title": "제목", "text": "본문"}),
+    "doc_footer_key": lambda d: d["documents"][0].__setitem__("footer", "학습맵 미연결"),
+    "section_title_key": rename("section", "heading", "title"),
+    "hwpx_facet_typo": shared_ref({"teacher": "교사 대본", "students": "자료를 읽고 쓰시오"}),
     "id_case_duplicate": lambda d: (d["documents"][0].__setitem__("id", "Plan"),
                                     d["documents"][1].__setitem__("id", "plan")),
 }
@@ -99,6 +118,13 @@ def tolerated(d):
     d["shared"]["znest"] = [{"type": "paragraph", "text": "앞ZZ4"},
                             {"type": "from_shared", "key": "zmix"}]
     blocks(d).append({"type": "from_shared", "key": "znest"})
+    # 스키마의 선택 키·렌더러가 받아 주는 옛 키, 값이 빈 모르는 키는 멈추지 않는다
+    blocks(d).extend([
+        {"type": "callout", "style": "note", "label": "메모", "body": "본문ZZ6"},
+        {"type": "fill_table", "cols": 2, "blank_rows": 1},
+        {"type": "paragraph", "text": "본문ZZ7", "label": None, "items": []},
+    ])
+    d["documents"][0]["footer_note"] = "푸터ZZ8"
     # 본문이 표로 시작해도 label은 남아야 한다
     blocks(d).append({"type": "labeled", "label": "자료ZZ5",
                       "text": "| 항목 | 값 |\n|---|---|\n| 가 | 1 |"})
@@ -121,7 +147,7 @@ def main() -> int:
             "txt에 None 없음": "None" not in text,
             "html에 None 없음": ">None<" not in html and "None:" not in html,
             "Python 표현 없음": "{'" not in text and "&#x27;type&#x27;" not in html,
-            "내용 5건 모두 출력": all(f"ZZ{i}" in text for i in (1, 2, 3, 4, 5)),
+            "내용 8건 모두 출력": all(f"ZZ{i}" in text for i in range(1, 9)),
         }
         # 같은 입력을 hwpx로도 렌더해 표 셀의 null이 'None'으로 찍히지 않는지 본다.
         rc_h, err_h, _, _, _ = run(tmp, "tolerated_hwpx", tolerated, "hwpx")
@@ -130,7 +156,7 @@ def main() -> int:
         hx = "".join(hwpx_text(p) for p in (tmp / "tolerated_hwpx").glob("*.hwpx"))
         checks["hwpx 렌더 성공"] = rc_h == 0 and bool(hx)
         checks["hwpx에 None·Python 표현 없음"] = not any(t in hx for t in ("None", "{'", "['"))
-        checks["hwpx에 내용 5건 모두 출력"] = all(f"ZZ{i}" in hx for i in (1, 2, 3, 4, 5))
+        checks["hwpx에 내용 8건 모두 출력"] = all(f"ZZ{i}" in hx for i in range(1, 9))
         sys.path.insert(0, str(SCRIPTS))
         from lesson_common import _str_list, grade_number, strip_control
         checks["목록 자리의 문자열을 쪼개지 않음"] = _str_list("교과서, 지도") == ["교과서, 지도"]
@@ -143,6 +169,24 @@ def main() -> int:
         checks["곱셈 별표를 기울임으로 삼키지 않음"] = (
             "".join(t for t, _ in md_tokens("P*Q, 2*3=6")) == "P*Q, 2*3=6"
             and any(a.get("italic") for _, a in md_tokens("이것은 *강조* 다")))
+
+        # 같은 글이 html·txt·md·hwpx에서 같은 글자로 나와야 한다 — 규칙을 한 형식만 고치는 일을 막는다
+        formula = "총수입은 P*Q이고 이윤은 P*Q-C이다. *강조*와 **굵은 *기울임* 글**"
+        run_args = add({"type": "paragraph", "text": formula})
+        _, _, _, f_txt, f_html = run(tmp, "formula", run_args)
+        run(tmp, "formula_md", run_args, "md")
+        f_md = (tmp / "formula_md" / "lesson_plan.md").read_text(encoding="utf-8")
+        run(tmp, "formula_hwpx", run_args, "hwpx")
+        f_hwpx = hwpx_text(tmp / "formula_hwpx" / "lesson_plan.hwpx")
+        plain = "총수입은 P*Q이고 이윤은 P*Q-C이다."
+        checks["곱셈 별표: html·txt·hwpx에 그대로"] = all(plain in t for t in (f_html, f_txt, f_hwpx))
+        checks["곱셈 별표: md는 이스케이프"] = plain.replace("*", "\\*") in f_md
+        checks["강조 표기: html 태그"] = ("<i>강조</i>" in f_html
+                                     and "<b>굵은 <i>기울임</i> 글</b>" in f_html)
+
+        from lesson_common import ALIASES, BLOCK_TYPES, _BLOCK_KEYS
+        checks["모든 블록 타입에 키 목록이 있음"] = (
+            {ALIASES.get(t, t) for t in BLOCK_TYPES} == set(_BLOCK_KEYS))
 
         # 입력 파일 형식: BOM은 받고, cp949·문법 오류는 한 줄 오류로
         def raw_run(name, data: bytes):

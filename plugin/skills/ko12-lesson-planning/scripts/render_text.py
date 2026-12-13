@@ -41,6 +41,9 @@ def inline(text, fmt: str) -> str:
             out.append(f"**{part}**")
         elif fmt == "md" and attrs.get("italic"):
             out.append(f"*{part}*")
+        elif fmt == "md":
+            # 글자 그대로의 별표("P*Q")는 막아 둔다 — 마크다운 뷰어가 두 별표 사이를 기울임으로 읽는다.
+            out.append(part.replace("*", "\\*"))
         else:
             out.append(part)
     return "".join(out).strip()
