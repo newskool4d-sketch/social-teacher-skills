@@ -17,7 +17,8 @@ hwpx-quality-loop(docs/hwpx-quality-loop.md)의 측정 장치다. 렌더러를 �
          F5 콜아웃 kind별 테두리색 구분 정의  F6 헤더 행 있는 표의 repeatHeader
          F7 표 폭 == 본문 폭  F8 쪽번호 컨트롤 존재  F9 문서 끝 커서 자리(표로 끝나지 않음)
          F10 스타일 정의·사용(제목 스타일이 정의되고 문단이 실제로 참조)
-         F11 표 높이 선언 정합(행 내 셀 높이 일치, 표 전체 높이 == 행 높이 합)
+         F11 표 높이 선언 정합(행 내 셀 높이 일치, 표 전체 높이 == 행 높이 합 —
+             뒤쪽 비교는 한글이 저장한 파일에는 하지 않는다)
          F12 빈 답란 열 폭(라벨 열이 학생 답란 열보다 넓으면 안 됨 — V2의 정적판)
   내용   C1 영어 크롬 잔존 없음  C2 마크다운 리터럴(**) 없음  C3 파이프 표 리터럴 없음
   파리티 P1 HTML에 있는 내용이 HWPX에도 있음(누락=fail)
@@ -162,7 +163,18 @@ def _parse_header(zf: zipfile.ZipFile):
     return fontfaces, char_prs, para_prs, border_fills, styles
 
 
+def saved_by_hancom(zf: zipfile.ZipFile) -> bool:
+    """version.xml의 application으로 한글이 저장한 파일인지 본다. 읽지 못하거나 모르는
+    프로그램이면 False — 검사를 빼는 쪽이 아니라 하는 쪽으로 기운다."""
+    try:
+        root = ET.fromstring(zf.read("version.xml"))
+    except (KeyError, ET.ParseError):
+        return False   # 누락·파손 자체는 S5·S2가 잡는다
+    return (root.get("application") or "").startswith("Hancom")
+
+
 def check_format(zf: zipfile.ZipFile, rep: Report):
+    resaved = saved_by_hancom(zf)
     fontfaces, char_prs, para_prs, border_fills, styles = _parse_header(zf)
 
     # F10a — 제목 스타일 정의: 한글 [서식-스타일]에서 제목을 일괄 편집하려면
@@ -263,6 +275,10 @@ def check_format(zf: zipfile.ZipFile, rep: Report):
         # F11 — 표 높이 선언 정합: 행 안의 셀 높이가 서로 같고, 표 전체 높이
         # (hp:sz)가 행 높이 합과 일치해야 한다. 어긋난 선언은 한글이 재조판하며
         # 무시하므로 쪽 나눔 추정(SectionWriter est)이 그만큼 틀어진다.
+        # 전체 높이 비교는 한글이 저장한 파일에는 하지 않는다: 한글은 셀 높이 선언은 그대로
+        # 두고, 저장 시점까지 배치를 마친 표의 hp:sz에만 실제 배치 높이를 적는다. 어느 표가
+        # 바뀌는지는 실행마다 다르고 값은 합보다 클 수도 작을 수도 있다(실측 2026-12-13,
+        # 같은 문서 8회: 표 24개 중 0·1·11개가 바뀜, 셀 높이는 매번 전부 보존).
         # (렌더러는 표를 중첩하지 않는다 — 중첩 표가 생기면 이 검사를 확장할 것.)
         for ti, tbl in enumerate(_iter(root, "tbl"), 1):
             row_hs: dict[int, list[int]] = {}
@@ -280,7 +296,7 @@ def check_format(zf: zipfile.ZipFile, rep: Report):
                              if isinstance(c.tag, str) and _local(c.tag) == "sz"),
                             None)
             row_sum = sum(hs[0] for hs in row_hs.values() if hs)
-            if declared is not None and row_hs and declared != row_sum:
+            if not resaved and declared is not None and row_hs and declared != row_sum:
                 rep.fail("F11", f"표 {ti}: 전체 높이 {declared} != 행 높이 합 {row_sum}")
 
         # F12 — 빈 답란 열 폭: 내용 있는 라벨 열과 빈 답란 열이 섞인 표에서

@@ -90,6 +90,8 @@ DIFF="$ROOT/plugin/skills/ko12-lesson-differentiation"
 # (S·F·C·P)는 내장 렌더러 산출물을 검증한다. 한글 엔진이 재저장한 파일도 같은 검사기로 볼 수
 # 있다 — F5는 표가 실제로 참조하는 테두리 정의를 따라가 판정하므로, 한글이 쓰지 않는 정의를
 # 지우거나 id를 다시 매겨도 거짓 FAIL이 나지 않는다(2026-11-30, 중학교 역사 파일럿 3종 FAIL 0 확인).
+# F11의 표 전체 높이 비교는 한글이 저장한 파일(version.xml의 application)에는 하지 않는다 — 한글이 배치를
+# 마친 표의 전체 높이만 실제 값으로 바꿔 적어, 같은 문서도 실행할 때마다 결과가 달랐다(2026-12-13).
 export HWPX_ENGINE=python F=html,txt,md,hwpx
 cd "$ROOT/pilot/elementary"      && bash "$PLAN/scripts/render_all.sh" lesson.json out "$F"
 cd "$ROOT/pilot/middle-school"   && bash "$PLAN/scripts/render_all.sh" lesson.json out "$F"
@@ -140,6 +142,7 @@ python .claude/skills/hwpx/scripts/roundtrip_hwpx.py <파일...> --outdir <임�
 | F7 | 표 폭 == 본문 폭 | 표·콜아웃 오른쪽 11% 여백 |
 | F8 | 쪽번호 | 여러 장 학습지 순서 관리 불가 |
 | F9 | 문서 끝 빈 문단 | 마지막 표 아래 커서 못 놓음 |
+| F11 | 표 높이 선언 — 행 안 셀 높이 일치, 표 전체 높이 == 행 높이 합(뒤쪽은 내장 렌더러 산출물만) | 쪽 나눔 추정이 틀어짐 |
 | C1 | 영어 크롬 | "Target standard" 등 잔존 |
 | C2 | 마크다운 리터럴 | `**별표**` 그대로 인쇄 |
 | C3 | 파이프 표 리터럴 | 마크다운 표가 텍스트로 인쇄 |
