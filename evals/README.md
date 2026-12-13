@@ -5,11 +5,13 @@ The goal is AI-generated instructional materials that are explainable and able t
 
 Each rubric criterion represents a specific aspect of an LLM-generated classroom artifact and is designed to be leveraged in LLM-as-judge prompts, though they can also be applied by human evaluators or adapted for deterministic scoring. We publish them openly so that other developers, researchers, and AI-in-education practitioners can inspect our standards, reuse them, and help improve them. This is a living framework: the criteria here are grounded in extensive literature review and expert input, and we intend to revise them as the field learns more and receives feedback.
 
-## 현재 수치를 읽는 법 (2026-11-30)
+## 현재 수치를 읽는 법 (2026-12-13)
 
-- **채점 대상.** `runs/`의 실채점은 저장소에 커밋된 파일럿 JSON을 렌더한 산출물에 대한 판정이다.
-  스킬을 실제 대화로 실행한 산출물이 아니며, 판정한 시점(v0.2) 이후의 지시문·렌더러 변경은
-  반영돼 있지 않다. v0.3.0과 그 뒤 변경분은 다시 채점하지 않았다.
+- **채점 대상.** `runs/2026-12-13-live`만 스킬을 실제 대화로 실행한 산출물(v0.3.2)을 채점했다. 나머지
+  실행은 저장소에 커밋된 파일럿 JSON을 렌더한 산출물에 대한 판정이고, 판정한 시점(v0.2) 이후의
+  지시문·렌더러 변경은 반영돼 있지 않다. 파일럿은 v0.3.0 이후 다시 채점하지 않았다.
+- **두 수치는 비교하지 않는다.** 파일럿의 100%는 손으로 다듬은 산출물을 불합격 뒤에 고쳐 다시 채점한 값이고,
+  라이브의 88.3%는 첫 산출물을 고치지 않고 채점한 값이다.
 - **판정자.** 판정은 저작과 같은 계열의 모델이 1회 수행했고, 교사·교과 전문가의 이중 채점은
   없었다. 파일럿 JSON은 일부 루브릭 항목보다 먼저 만들어졌다.
 - **HWPX 시각 루브릭.** 한글·PDF 실측 없이 구조 근거로 내린 판정이 섞여 있다.
@@ -228,6 +230,25 @@ middle-school(차별화)을 새로 렌더해 121칸 전수 재판정했고, 이�
 **v0.1의 281/281과 직접 비교하면 안 된다** — 과목 루브릭과 칸 수가 다르다. 겹치는 것은 회귀 표본
 3패키지뿐이며 그 범위에서는 두 실행 모두 100%다.
 
+## 라이브 대화 실채점 (2026-12-13)
+
+`runs/2026-12-13-live/`는 사회·역사판 스킬을 실제 대화로 실행한 첫 채점이다. 대본 7종을 교사 역할로 돌려 나온 산출물 5종과
+대화 7건을 판정했다. 대본과 지시문 확인 항목은 첫 실행 전에 커밋했다.
+
+| 대상 | 루브릭 | 칸 | PASS | FAIL | skip | 채점 칸 통과율 |
+| :---- | :---- | ----: | ----: | ----: | ----: | ----: |
+| 수업안 3종 (S1·S5·S7) | `shared` + `social` | 138 | 110 | 18 | 10 | 85.9% |
+| 수업안 1종 (S4 세계사) | `shared` + `history` | 53 | 48 | 3 | 2 | 94.1% |
+| 차별화 1종 (S3) | `differentiation` + `clarifying_question` | 31 | 24 | 3 | 4 | 88.9% |
+| **산출물 합계** | | **222** | **182** | **24** | **16** | **88.3%** |
+| 대화 7건 (S1–S7) | `live` + `clarifying_question` | 63 | 23 | 10 | 30 | 69.7% |
+
+불합격은 전부 산출물·대화 기록과 다시 대조했다. 34칸 가운데 18칸은 스킬이나 루브릭 쪽에 원인이
+있다. 파일럿에는 있는 문구가 본문 지시에는 없거나(성취기준 유형 선언) 예시 파일에만 있어(관찰 범주의 용도)
+실제 대화에서는 빠지는 식이다. 경계 칸에 따라 수치가 움직이는 폭, 결함 목록, 한계는
+[`summary.md`](runs/2026-12-13-live/summary.md)에 있다. 시나리오당 1회, 같은 모델이 판정한 값이라 기준치가 아니라
+첫 측정으로 읽는다.
+
 ---
 
 ## **Evals contents**
@@ -236,7 +257,7 @@ middle-school(차별화)을 새로 렌더해 121칸 전수 재판정했고, 이�
 | ko12-lesson-planning/rubrics/ | Rubrics for scoring lesson-plan outputs: `shared.csv` (33 core criteria) plus one subject rubric — `social.csv` (13: 11 + 선택과목 조건부 2) for 사회 계열, `history.csv` (20: 15 + 역사 선택과목 조건부 5) for 역사 계열. 한 패키지에는 `shared` + 과목 루브릭 하나가 걸린다. This port keeps only the 사회·역사 rubrics; the upstream repository also ships rubrics for its other subjects. |
 | ko12-lesson-differentiation/rubrics/ | Rubrics for scoring differentiation outputs: `differentiation.csv` (29 tiered-differentiation criteria, 역사 선택과목 조건부 2 포함) and `clarifying_question.csv` (2 scorers for model clarification behavior) |
 | hwpx-format/rubrics/ | `format.csv` — V1–V10, the visual-quality layer judged on the rendered 한글 documents after the automated checker reports zero fails |
-| live-conversation/rubrics/ | `live.csv` — L1–L7, the conversational-behaviour layer. 시나리오가 과학 전제여서 사회판에서는 아직 실측 전이다 (see that directory's README) |
+| live-conversation/rubrics/ | `live.csv` — L1–L7, the conversational-behaviour layer. 2026-12-13에 사회·역사판 대본으로 첫 1회전을 실측했다 (see that directory's README) |
 
 ---
 
