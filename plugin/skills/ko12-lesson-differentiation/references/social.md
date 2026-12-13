@@ -456,7 +456,7 @@ SKILL.md의 **Step 2 — 성취기준으로 확인**을 따른다: 학습맵 MCP
   쓴다. 계열명(`"일반사회"`·`"지리"`)이나 축약형으로 바꾸지 않는다
 
 <!-- shared:elective-subjects — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
-  <!-- 출처: docs/superpowers/social-map-survey-v2.md §6 코드 신호 최종 목록(2026-08-30 실측) -->
+  <!-- 과목명·코드 접두·선택 유형은 학습맵 실측(2026-12-13 재확인) -->
   | 과목명(verbatim) | 코드 접두 | 선택 유형 |
   |---|---|---|
   | 경제 | `[12경제…]` | 진로선택 |

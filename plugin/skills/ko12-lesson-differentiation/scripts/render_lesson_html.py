@@ -326,7 +326,7 @@ def render(data: dict) -> str:
         out.append(f"<div class=\"footer\">{md(data['footer_note'])}</div>")
 
     title = escape(str(data.get("title", "수업안")), quote=True)
-    return ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title
+    return ("<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\"><title>" + title
             + "</title><style>" + css(theme) + "</style></head><body><div class=\"page\">"
             + "".join(out) + "</div></body></html>")
 

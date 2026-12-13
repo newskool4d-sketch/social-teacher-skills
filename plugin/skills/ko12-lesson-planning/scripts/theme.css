@@ -8,7 +8,9 @@
    :root vars (--primary, --text, --muted, --rule, --border, --title-size, --body-size)
    are injected by render_lesson_html.css(). Everything else lives here. */
 
-body{font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text);margin:0;background:#fff}
+/* 한글은 기본값이면 낱말 중간에서 줄이 바뀐다 — 어절 단위로 바꾸고, 한 줄보다 긴 문자열만 끊는다. */
+body{font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text);margin:0;background:#fff;
+     word-break:keep-all;overflow-wrap:break-word}
 .page{max-width:7.1in;margin:0 auto;padding:36pt 24pt;font-size:var(--body-size);line-height:1.55}
 
 /* --- header ------------------------------------------------------------ */

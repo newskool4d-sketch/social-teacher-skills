@@ -82,52 +82,60 @@ def available() -> tuple[bool, str]:
 
 def resave(files: list[Path]) -> dict[Path, str]:
     """한글로 각 파일을 열어 HWPX로 다시 저장한다. 반환: 파일 -> '' (성공) 또는 실패 사유."""
+    tmpdir = Path(tempfile.mkdtemp(prefix="hancom_"))
+    try:
+        return _resave_in(tmpdir, files)
+    finally:
+        # 시간 초과 뒤 남은 한글이 파일을 잡고 있으면 Windows에서는 지울 수 없다 — 정리 실패가
+        # 예외로 번지면 auto 엔진이 Python 산출물로 폴백하지 못하고 렌더 전체가 실패한다.
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def _resave_in(tmpdir: Path, files: list[Path]) -> dict[Path, str]:
     status: dict[Path, str] = {f: "한글 결과 없음" for f in files}
-    with tempfile.TemporaryDirectory(prefix="hancom_") as tmp:
-        tmpdir = Path(tmp)
-        jobs = [{"src": str(f.resolve()), "dst": str(tmpdir / f"{i}.hwpx")}
-                for i, f in enumerate(files)]
-        job_path, result_path = tmpdir / "job.json", tmpdir / "result.json"
-        job_path.write_text(json.dumps({
-            "module": os.environ.get("HANCOM_SECURITY_MODULE", "FilePathCheckerModule"),
-            "jobs": jobs}, ensure_ascii=False), encoding="utf-8")
-        env = dict(os.environ, HANCOM_JOB=str(job_path), HANCOM_RESULT=str(result_path))
+    jobs = [{"src": str(f.resolve()), "dst": str(tmpdir / f"{i}.hwpx")}
+            for i, f in enumerate(files)]
+    job_path, result_path = tmpdir / "job.json", tmpdir / "result.json"
+    job_path.write_text(json.dumps({
+        "module": os.environ.get("HANCOM_SECURITY_MODULE", "FilePathCheckerModule"),
+        "jobs": jobs}, ensure_ascii=False), encoding="utf-8")
+    env = dict(os.environ, HANCOM_JOB=str(job_path), HANCOM_RESULT=str(result_path))
+    try:
+        # -EncodedCommand: 여러 줄 스크립트를 파일 없이 한 번에 넘긴다(-Command -는 줄 단위로
+        # 읽어 try/foreach 블록이 깨진다). 실행 정책 대상도 아니다.
+        encoded = base64.b64encode(_PS_SCRIPT.encode("utf-16-le")).decode("ascii")
+        proc = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+            text=True, env=env, capture_output=True,
+            encoding="utf-8", errors="replace", timeout=60 + 30 * len(files))
+    except subprocess.TimeoutExpired:
+        return {f: "한글 응답 시간 초과(보안 승인 창이 떠 있을 수 있음)" for f in files}
+    except OSError as e:
+        return {f: f"PowerShell 실행 실패: {e}" for f in files}
+    if not result_path.exists():
+        tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-3:]
+        return {f: "한글 결과 없음" + (f" ({' / '.join(tail)})" if tail else "")
+                for f in files}
+    results = json.loads(result_path.read_text(encoding="utf-8-sig"))
+    by_src = {r.get("src"): r for r in results if isinstance(r, dict)}
+    fatal = by_src.get("")
+    for f, j in zip(files, jobs):
+        r = by_src.get(j["src"]) or fatal
+        if not r or not r.get("ok"):
+            status[f] = f"한글 저장 실패: {(r or {}).get('msg') or '원인 불명'}"
+            continue
+        out = Path(j["dst"])
+        errs = check(out) if out.exists() else ["한글이 파일을 쓰지 않음"]
+        if errs:
+            status[f] = "한글 산출물 게이트 실패: " + "; ".join(errs)
+            continue
         try:
-            # -EncodedCommand: 여러 줄 스크립트를 파일 없이 한 번에 넘긴다(-Command -는 줄 단위로
-            # 읽어 try/foreach 블록이 깨진다). 실행 정책 대상도 아니다.
-            encoded = base64.b64encode(_PS_SCRIPT.encode("utf-16-le")).decode("ascii")
-            proc = subprocess.run(
-                ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-                text=True, env=env, capture_output=True,
-                encoding="utf-8", errors="replace", timeout=60 + 30 * len(files))
-        except subprocess.TimeoutExpired:
-            return {f: "한글 응답 시간 초과(보안 승인 창이 떠 있을 수 있음)" for f in files}
+            # os.replace는 드라이브가 다르면 실패한다(임시 폴더는 %TEMP%, 출력은 다른 볼륨일 수 있다).
+            shutil.move(str(out), str(f))
         except OSError as e:
-            return {f: f"PowerShell 실행 실패: {e}" for f in files}
-        if not result_path.exists():
-            tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-3:]
-            return {f: "한글 결과 없음" + (f" ({' / '.join(tail)})" if tail else "")
-                    for f in files}
-        results = json.loads(result_path.read_text(encoding="utf-8-sig"))
-        by_src = {r.get("src"): r for r in results if isinstance(r, dict)}
-        fatal = by_src.get("")
-        for f, j in zip(files, jobs):
-            r = by_src.get(j["src"]) or fatal
-            if not r or not r.get("ok"):
-                status[f] = f"한글 저장 실패: {(r or {}).get('msg') or '원인 불명'}"
-                continue
-            out = Path(j["dst"])
-            errs = check(out) if out.exists() else ["한글이 파일을 쓰지 않음"]
-            if errs:
-                status[f] = "한글 산출물 게이트 실패: " + "; ".join(errs)
-                continue
-            try:
-                # os.replace는 드라이브가 다르면 실패한다(임시 폴더는 %TEMP%, 출력은 다른 볼륨일 수 있다).
-                shutil.move(str(out), str(f))
-            except OSError as e:
-                status[f] = f"한글 산출물 이동 실패: {e}"
-                continue
-            status[f] = ""
+            status[f] = f"한글 산출물 이동 실패: {e}"
+            continue
+        status[f] = ""
     return status
 
 

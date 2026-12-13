@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,18 @@ def rename(level: str, old: str, new: str):
     return mutate
 
 
+def tiered(plan_keys, sheet_keys=("t1", "t2")):
+    """수업 설계 패키지에 수준별 학습지 3종을 더한다 — lesson_plan이 끌어 쓰는 과제는 plan_keys."""
+    def mutate(d):
+        d["shared"].update({"t1": "과제 하나", "t2": "과제 둘"})
+        refs = lambda keys: [{"type": "from_shared", "key": k} for k in keys]
+        blocks(d).extend(refs(plan_keys))
+        d["documents"] += [{"id": f"worksheet_group_{g}", "audience": "student", "title": "학습지",
+                            "sections": [{"heading": "과제", "blocks": refs(sheet_keys)}]}
+                           for g in "abc"]
+    return mutate
+
+
 MUST_FAIL = {
     "unknown_type_tabel": add({"type": "tabel", "headers": ["가"], "rows": [["핵심 자료"]]}),
     "unknown_type_timeline": add({"type": "timeline"}),
@@ -102,6 +115,7 @@ MUST_FAIL = {
     "shared_text_extra_key": shared_ref({"title": "제목", "text": "본문"}),
     "doc_footer_key": lambda d: d["documents"][0].__setitem__("footer", "학습맵 미연결"),
     "section_title_key": rename("section", "heading", "title"),
+    "lesson_plan_missing_task": tiered(("t1",)),
     "hwpx_facet_typo": shared_ref({"teacher": "교사 대본", "students": "자료를 읽고 쓰시오"}),
     "id_case_duplicate": lambda d: (d["documents"][0].__setitem__("id", "Plan"),
                                     d["documents"][1].__setitem__("id", "plan")),
@@ -161,7 +175,10 @@ def main() -> int:
         from lesson_common import _str_list, grade_number, strip_control
         checks["목록 자리의 문자열을 쪼개지 않음"] = _str_list("교과서, 지도") == ["교과서, 지도"]
         grades = {"중학교 2학년": 8, "고1": 10, "초등학교 4학년": 4,
-                  "Grade 9 · 중학교 3학년": 9, "2022 개정 중학교 3학년": 9}
+                  "Grade 9 · 중학교 3학년": 9, "2022 개정 중학교 3학년": 9,
+                  "중등 3학년": 9, "고등 1학년": 10, "중학교 사회 2학년": 8,
+                  "고등학교 통합사회1 1학년": 10, "고등학교 2·3학년": 11, "초등 5~6학년": 5,
+                  "4학년": 4, "통합사회1": None, "2학년": None}
         for raw, want in grades.items():
             checks[f"학년 파싱 {raw!r} → {want}"] = grade_number({"grade": raw}) == want
         checks["XML 금지 문자 제거"] = strip_control("가\uffff나\x01") == "가나"
@@ -183,6 +200,35 @@ def main() -> int:
         checks["곱셈 별표: md는 이스케이프"] = plain.replace("*", "\\*") in f_md
         checks["강조 표기: html 태그"] = ("<i>강조</i>" in f_html
                                      and "<b>굵은 <i>기울임</i> 글</b>" in f_html)
+
+        checks["html: 한국어 문서 표시·어절 단위 줄바꿈"] = (
+            '<html lang="ko">' in f_html and "word-break:keep-all" in f_html)
+        rc_t, err_t, _, _, _ = run(tmp, "tiered_ok", tiered(("t1", "t2")))
+        checks["수준별 학습지와 수업안의 과제가 같으면 통과"] = rc_t == 0
+
+        # 한글이 시간 초과 뒤 임시 파일을 잡고 있어도(삭제 실패) 예외 없이 실패 사유를 돌려줘야
+        # auto 엔진이 Python 산출물로 폴백한다.
+        import hancom_engine as he
+        held = []
+
+        def hang(cmd, **kw):
+            held.append(Path(kw["env"]["HANCOM_JOB"]).parent)
+            raise subprocess.TimeoutExpired(cmd, 1)
+
+        def locked(*_a, **_k):
+            raise PermissionError("다른 프로세스가 파일을 사용 중")
+        saved = subprocess.run, os.unlink, os.rmdir
+        subprocess.run, os.unlink, os.rmdir = hang, locked, locked
+        try:
+            status = he.resave([tmp / "formula_hwpx" / "lesson_plan.hwpx"])
+        except OSError as e:
+            status = {"": f"예외 {type(e).__name__}"}
+        finally:
+            subprocess.run, os.unlink, os.rmdir = saved
+            for p in held:
+                shutil.rmtree(p, ignore_errors=True)
+        checks["한글 시간 초과 + 임시 파일 잠김 → 폴백"] = (
+            len(status) == 1 and all("시간 초과" in v for v in status.values()))
 
         from lesson_common import ALIASES, BLOCK_TYPES, _BLOCK_KEYS
         checks["모든 블록 타입에 키 목록이 있음"] = (

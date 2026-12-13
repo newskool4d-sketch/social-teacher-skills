@@ -726,9 +726,17 @@ def grade_number(data: dict):
         if "grade" not in s:
             # 한국식 표기 — "중학교 2학년"·"고1"의 첫 숫자를 그대로 읽으면 초등 저학년
             # 프로필(큰 답란·괘선)로 렌더된다. 학교급을 더해 1–12로 옮긴다.
-            km = re.search(r"(초등학교|초등|초|중학교|중|고등학교|고)\s*(\d)\s*(?:학년)?", s)
+            km = (re.search(r"(초|중|고)(?:등학교|학교|등학생|학생|등)?\s*(\d)", s)
+                  or re.search(r"(초등|중학|중등|고등).*?(\d)\s*학년", s))   # "중학교 사회 2학년"
             if km:
                 return {"초": 0, "중": 6, "고": 9}[km.group(1)[0]] + int(km.group(2))
+            if re.search(r"[가-힣]", s):
+                # 학교급이 없는 한국식 표기. "통합사회1"의 1은 학년이 아니고, "1학년"·"2학년"은
+                # 초1–2가 범위 밖이므로 중·고다 — 어느 쪽인지 모르니 기본 답란을 쓴다.
+                km = re.search(r"(\d{1,2})\s*학년", s)
+                if km and 3 <= int(km.group(1)) <= 12:
+                    return int(km.group(1))
+                continue
         m = re.search(r"\d{1,2}", s)
         if m and int(m.group(0)) <= 12:   # "2022 개정 …"의 20 같은 값은 학년이 아니다
             return int(m.group(0))
