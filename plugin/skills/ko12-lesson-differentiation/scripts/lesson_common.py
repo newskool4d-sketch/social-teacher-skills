@@ -14,6 +14,7 @@ content is written once and can never drift between artifacts.
 """
 from __future__ import annotations
 
+import math
 import re
 import sys
 
@@ -903,6 +904,38 @@ def coerce_headers(headers) -> list:
         parsed = _parse_pipe_rows([s])
         return parsed[0] if parsed else []
     return [s]
+
+
+SLOT_LABEL = re.compile(r"\(?(?:[①-⑳]|\d{1,2}[.)]|[가-하][.)])\)?|.*:")
+
+
+def table_col_weights(headers: list, rows: list, ncols: int) -> tuple[list[float], bool]:
+    """표의 열 너비 비율과, 질문 열과 답란 열이 섞인 표인지. 웹·한글 렌더러가 함께 쓴다.
+
+    열별 최장 텍스트의 제곱근으로 나눈다 — 어휘 표(짧은 용어/긴 뜻)가 대략 30/70이 된다.
+    답란은 글자 수로 재면 0이라 질문 열보다 좁아지므로(결함 V2/F12) 따로 정한다:
+      - 빈 답란 열: 최대 서술 폭
+      - 보기가 일부 든 열: 가장 넓은 질문 열보다 좁지 않게
+      - 머리글이 질문이고 칸에 번호나 이름표('①', '자료 가:')만 있는 열: 학생이 쓰는 칸
+      - 전부 답란인 표: 머리글 길이에 비례해 짧은 식별 열(모둠 등)이 좁게"""
+    head = [str(headers[i]) if i < len(headers) else "" for i in range(ncols)]
+    cells = [[str(r[i]).strip().strip("_ ") if i < len(r) else "" for r in rows]
+             for i in range(ncols)]
+    blank, part, weights = [], [], []
+    for h, col in zip(head, cells):
+        asks = h.strip().endswith(("?", "?)"))
+        blank.append(bool(col) and all(not v or (asks and SLOT_LABEL.fullmatch(v))
+                                       for v in col))
+        part.append(any(not v for v in col))
+    prompt = [not b and not p for b, p in zip(blank, part)]
+    if rows and all(blank):
+        return [float(max(len(h), 2)) for h in head], False
+    for i in range(ncols):
+        longest = max([len(head[i])] + [len(str(r[i])) for r in rows if i < len(r)])
+        weights.append(math.sqrt(60 if blank[i] else min(max(longest, 6), 60)))
+    widest = max((w for w, p in zip(weights, prompt) if p), default=0.0)
+    weights = [w if p else max(w, widest) for w, p in zip(weights, prompt)]
+    return weights, any(prompt) and not all(prompt)
 
 
 def table_row_height(blk: dict, theme: Theme, *, full_blank: bool) -> float:

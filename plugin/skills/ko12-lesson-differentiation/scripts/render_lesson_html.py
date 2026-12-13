@@ -35,7 +35,7 @@ from lesson_common import (  # noqa: E402
     btype as _btype, resolve_callout_kind as _resolve_callout_kind,
     answer_profile, expand_document, build_header, preamble_blocks, coerce_marks,
     workspace_height, md_tokens, label_text, label_sep, table_row_height,
-    coerce_headers, coerce_rows,
+    coerce_headers, coerce_rows, table_col_weights,
 )
 
 FILL_IN_SIZES = {"short": "6em", "med": "14em", "long": "100%"}
@@ -70,6 +70,17 @@ def answer_space(blk: dict, theme) -> str:
     # 무괘선(그리기·자유 기록) 공간은 연한 테두리 상자로 — HWPX와 동일한 시각
     # 요소를 양쪽에 두고(V8), 인쇄물에서 학생이 쓸 자리를 눈으로 알 수 있게.
     return f"<div class=\"ans box\" style=\"height:{h:g}pt\"></div>"
+
+
+def col_group(headers: list, rows: list, ncols: int) -> str:
+    """질문 열과 답란 열이 섞인 표에만 열 너비를 준다 — 맡겨 두면 브라우저가 빈 열을 가장
+    좁게 잡아 학생이 쓸 자리가 모자란다. 나머지 표는 내용에 맞춘 브라우저 배치가 낫다."""
+    weights, mixed = table_col_weights(headers, rows, ncols)
+    if not mixed:
+        return ""
+    total = sum(weights)
+    return ("<colgroup>" + "".join(f'<col style="width:{100 * w / total:.1f}%">' for w in weights)
+            + "</colgroup>")
 
 
 def css(theme: Theme) -> str:
@@ -190,7 +201,8 @@ def render_block(blk: dict, theme: Theme) -> str:
         if blk.get("display") == "large":
             classes.append("display-large")
         klass = f" class=\"{' '.join(classes)}\"" if classes else ""
-        return f"<table{klass}>{head}{''.join(rows)}</table>"
+        group = col_group(headers, all_rows, ncol)
+        return f"<table{klass}>{group}{head}{''.join(rows)}</table>"
     if t == "columns":
         left = "".join(render_block(b, theme) for b in blk.get("left", []))
         right = "".join(render_block(b, theme) for b in blk.get("right", []))
@@ -213,7 +225,9 @@ def render_block(blk: dict, theme: Theme) -> str:
             cols = 2
         cols = min(cols, 12)
         rows_val = blk.get("rows")
+        group = ""
         if isinstance(rows_val, list):
+            group = col_group(headers, [r[:cols] for r in coerce_rows(rows_val[:50])], cols)
             # Mixed rows: a non-empty list renders its cells (a worked example);
             # an empty list [] renders a blank write-in row.
             body = ""
@@ -235,7 +249,7 @@ def render_block(blk: dict, theme: Theme) -> str:
                 n = 3
             n = min(max(1, n), 50)
             body = ("<tr>" + (f"<td style=\"height:{row_h:g}pt\"></td>" * cols) + "</tr>") * n
-        return f"<table>{head}{body}</table>"
+        return f"<table>{group}{head}{body}</table>"
     if t == "number_line":
         lo, hi = blk.get("min", 0), blk.get("max", 10)
         try:

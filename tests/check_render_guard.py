@@ -203,6 +203,30 @@ def main() -> int:
         checks["강조 표기: html 태그"] = ("<i>강조</i>" in f_html
                                      and "<b>굵은 <i>기울임</i> 글</b>" in f_html)
 
+        # 답란 열 너비: 학생이 쓰는 열이 질문 열보다 좁으면 안 된다 — 웹 문서는 너비를 지정하지 않아
+        # 브라우저가 빈 열을 가장 좁게 잡았다(실측 436px 대 121px).
+        from lesson_common import Theme
+        from render_lesson_html import render_block
+
+        def cols(headers, rows, kind="table"):
+            h = render_block({"type": kind, "headers": headers, "rows": rows}, Theme(None))
+            return [float(w) for w in re.findall(r'<col style="width:([\d.]+)%">', h)]
+        q = "이 기록은 누가 언제 어떤 사정에서 남겼나"
+        for kind in ("table", "fill_table"):
+            w = cols(["묻는 것", "사료 가", "사료 나"], [[q, "", ""], [q, "____", ""]], kind)
+            checks[f"답란 열 너비({kind}): 빈 열이 질문 열보다 넓음"] = (
+                len(w) == 3 and w[1] == w[2] > w[0] and abs(sum(w) - 100) < 0.5)
+        w = cols(["견줄 점", "자료 가", "자료 나"], [[q, "예", "보기 글"], [q, "", ""]])
+        checks["답란 열 너비: 보기가 든 열도 질문 열만큼"] = len(w) == 3 and min(w[1:]) >= w[0]
+        w = cols(["조항", "정하고 있는 것"], [["①", ""], ["②", ""]])
+        checks["답란 열 너비: 번호가 붙은 질문 열은 좁게"] = len(w) == 2 and w[1] > 2 * w[0]
+        checks["답란 열 너비: 질문 머리글 아래 번호·이름표만 있으면 쓰는 칸"] = (
+            cols(["어떻게 해결할까?", "이웃도 좋을까?"], [["①", ""], ["②", ""]]) == []
+            and cols(["어디인가요?", "무슨 문제인가요?"], [["자료 가:", ""]]) == [])
+        checks["답란 열 너비: 빈칸이 없거나 전부 빈 표는 그대로"] = (
+            cols(["낱말", "뜻"], [["수요", "사려는 마음"]]) == []
+            and cols(["모둠", "본 것"], [["", ""], ["", ""]]) == [])
+
         checks["html: 한국어 문서 표시·어절 단위 줄바꿈"] = (
             '<html lang="ko">' in f_html and "word-break:keep-all" in f_html)
         rc_t, err_t, _, _, _ = run(tmp, "tiered_ok", tiered(("t1", "t2")))
