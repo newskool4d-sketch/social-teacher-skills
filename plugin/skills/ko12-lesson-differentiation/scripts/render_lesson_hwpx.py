@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import re
 import sys
 import zipfile
@@ -40,8 +39,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lesson_common import (  # noqa: E402
     Theme, answer_profile, btype, build_header, coerce_headers, coerce_marks,
     coerce_rows, expand_document, label_sep, label_text, md_tokens, meta_text,
-    preamble_blocks, resolve_callout_kind, strip_control, table_row_height,
-    workspace_height,
+    preamble_blocks, resolve_callout_kind, strip_control, table_col_weights,
+    table_row_height, workspace_height,
 )
 from render_documents import build_doc, check_tier_tasks, doc_filenames  # noqa: E402
 
@@ -710,28 +709,8 @@ def emit_page_break(w, blk, theme):
 
 
 def _col_widths(headers: list, rows: list, ncols: int) -> list[int]:
-    """내용 기반 열폭: 열별 최장 텍스트의 제곱근 가중 — 라벨 열은 좁게, 서술 열은
-    넓게. sqrt는 극단을 눌러 어휘 표(짧은 용어/긴 뜻)가 대략 30/70으로 떨어진다.
-
-    빈 답란 열(데이터 행이 전부 빈 열)은 학생이 쓰는 자리다 — 내용 길이 0으로
-    재면 라벨 열보다 좁아져 관계가 뒤집힌다(결함 V2/F12). 라벨+답란 혼합 표는
-    답란을 최대 서술 폭으로 치고, 전부 빈 기입표는 머리글 길이를 선형 가중해
-    짧은 식별 열(모둠 등)이 좁게 떨어지게 한다."""
-    lens, blanks = [], []
-    for i in range(ncols):
-        vals = [str(r[i]) if i < len(r) else "" for r in rows]
-        blanks.append(bool(rows) and all(not v.strip().strip("_ ") for v in vals))
-        cand = [len(str(headers[i]))] if i < len(headers) else [0]
-        cand += [len(v) for v in vals]
-        lens.append(max(cand + [0]))
-    if any(blanks) and not all(blanks):
-        weights = [math.sqrt(60) if b else math.sqrt(min(max(ln, 6), 60))
-                   for ln, b in zip(lens, blanks)]
-    elif all(blanks) and rows:
-        weights = [float(max(len(str(headers[i])) if i < len(headers) else 0, 2))
-                   for i in range(ncols)]
-    else:
-        weights = [math.sqrt(min(max(ln, 6), 60)) for ln in lens]
+    """열폭(OWPML 단위). 비율은 웹 문서와 같은 규칙(table_col_weights)에서 온다."""
+    weights, _ = table_col_weights(headers, rows, ncols)
     total = sum(weights) or 1.0
     widths = [int(CONTENT_W * x / total) for x in weights]
     widths[-1] = CONTENT_W - sum(widths[:-1])

@@ -19,7 +19,7 @@ hwpx-quality-loop(docs/hwpx-quality-loop.md)의 측정 장치다. 렌더러를 �
          F10 스타일 정의·사용(제목 스타일이 정의되고 문단이 실제로 참조)
          F11 표 높이 선언 정합(행 내 셀 높이 일치, 표 전체 높이 == 행 높이 합 —
              뒤쪽 비교는 한글이 저장한 파일에는 하지 않는다)
-         F12 빈 답란 열 폭(라벨 열이 학생 답란 열보다 넓으면 안 됨 — V2의 정적판)
+         F12 답란 열 폭(질문 열이 학생이 쓰는 열보다 넓으면 안 됨 — V2의 정적판)
   내용   C1 영어 크롬 잔존 없음  C2 마크다운 리터럴(**) 없음  C3 파이프 표 리터럴 없음
   파리티 P1 HTML에 있는 내용이 HWPX에도 있음(누락=fail)
          P2 HWPX에만 있는 내용(정보성 warn)
@@ -41,6 +41,10 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent
+                       / "plugin/skills/ko12-lesson-planning/scripts"))
+from lesson_common import SLOT_LABEL  # noqa: E402
 
 MONOSPACE = {"consolas", "courier new", "courier", "d2coding", "nanumgothiccoding"}
 ENGLISH_CHROME = ("Target standard", "Students see", "Builds on",
@@ -299,28 +303,33 @@ def check_format(zf: zipfile.ZipFile, rep: Report):
             if not resaved and declared is not None and row_hs and declared != row_sum:
                 rep.fail("F11", f"표 {ti}: 전체 높이 {declared} != 행 높이 합 {row_sum}")
 
-        # F12 — 빈 답란 열 폭: 내용 있는 라벨 열과 빈 답란 열이 섞인 표에서
-        # 답란 열이 라벨 열보다 좁으면 학생이 쓸 자리가 모자란다(evals V2의 정적판).
+        # F12 — 답란 열 폭: 질문 열과 답란 열이 섞인 표에서 답란 열이 질문 열보다 좁으면
+        # 학생이 쓸 자리가 모자란다(evals V2의 정적판). 열의 구분은 렌더러의
+        # table_col_weights와 같다 — 보기가 일부 든 열, 질문 머리글 아래 번호만 있는 열도 답란이다.
         for ti, tbl in enumerate(_iter(root, "tbl"), 1):
             cols: dict[int, dict] = {}
+            heads: dict[int, str] = {}
             for tc in _iter(tbl, "tc"):
-                if tc.get("header") == "1":
-                    continue
                 addr = next(_iter(tc, "cellAddr"), None)
                 csz = next(_iter(tc, "cellSz"), None)
                 if addr is None or csz is None:
                     continue
                 ci = int(addr.get("colAddr", "0"))
-                text = "".join(t.text or "" for t in _iter(tc, "t"))
-                d = cols.setdefault(ci, {"w": int(csz.get("width", "0")),
-                                         "blank": True})
-                if text.strip().strip("_ "):
-                    d["blank"] = False
-            blank_w = [d["w"] for d in cols.values() if d["blank"]]
-            fill_w = [d["w"] for d in cols.values() if not d["blank"]]
-            if blank_w and fill_w and min(blank_w) + 300 < max(fill_w):
-                rep.fail("F12", f"표 {ti}: 빈 답란 열 폭 {min(blank_w)} < "
-                                f"라벨 열 폭 {max(fill_w)}")
+                text = "".join(t.text or "" for t in _iter(tc, "t")).strip().strip("_ ")
+                if tc.get("header") == "1":
+                    heads[ci] = text
+                    continue
+                cols.setdefault(ci, {"w": int(csz.get("width", "0")),
+                                     "texts": []})["texts"].append(text)
+            answer_w, prompt_w = [], []
+            for ci, d in cols.items():
+                asks = heads.get(ci, "").endswith(("?", "?)"))
+                prompt = all(d["texts"]) and not (
+                    asks and all(SLOT_LABEL.fullmatch(v) for v in d["texts"]))
+                (prompt_w if prompt else answer_w).append(d["w"])
+            if answer_w and prompt_w and min(answer_w) + 300 < max(prompt_w):
+                rep.fail("F12", f"표 {ti}: 답란 열 폭 {min(answer_w)} < "
+                                f"질문 열 폭 {max(prompt_w)}")
 
         # F7 — 표 폭 == 본문 폭
         body_w = None
