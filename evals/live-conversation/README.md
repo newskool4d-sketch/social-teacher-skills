@@ -6,9 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 라이브 대화 평가 — M 버킷 실측 체계
 
-> ⚠ **사회과 이식 보류 (2026-08-30)**: `scenarios.md`의 대본 6종이 과학 전제(초1–2 그림자 관찰,
-> 상태 변화와 입자 모형, 광합성 실험, 용해와 용액)로 쓰여 있어 사회과 스킬로는 그대로 돌릴 수
-> 없다 — 사회판 시나리오 재작성 전까지 이 층은 실측 불가이며, 사회과 산출물 품질 수치는 L1~L7과
+> 2026-12-13에 대본을 사회·역사판으로 다시 썼다(S7 추가). 그 전의 산출물 품질 수치는 L1~L7과
 > `clarifying_question.csv` 2항목을 포함하지 않는다.
 
 ## 왜 따로 있나
@@ -24,7 +22,7 @@ M1~M4를 채점할 수 있었지만 그건 기회적 측정이었다. 이 디렉
 
 | 파일 | 내용 |
 |---|---|
-| [scenarios.md](scenarios.md) | 교사 역할 대본 6종 (S1 학년 미상 · S2 초1–2 특례 · S3 범위 미상 · S4 표준 마무리 · S5 학생 정보 제공 · S6 수정 턴) + 시나리오×항목 매트릭스 |
+| [scenarios.md](scenarios.md) | 교사 역할 대본 7종 (S1 학년 미상 · S2 초1–2 특례 · S3 범위 미상 · S4 표준 마무리 · S5 학생 정보 제공 · S6 수정 턴 · S7 다른 학교급 학습맵만 연결) + 시나리오×항목 매트릭스 + 지시문 확인 항목 T1~T8 |
 | [rubrics/live.csv](rubrics/live.csv) | 라이브 전용 채점 항목 L1~L7 |
 | (기존) [../ko12-lesson-differentiation/rubrics/clarifying_question.csv](../ko12-lesson-differentiation/rubrics/clarifying_question.csv) | 조건부 확인 질문 2항목 — S1·S2가 조건을 만든다 |
 
@@ -42,7 +40,7 @@ M1~M4를 채점할 수 있었지만 그건 기회적 측정이었다. 이 디렉
    transcript 경로 + rubrics/live.csv + clarifying_question.csv + scenarios.md의 해당
    시나리오 절. 판정자는 9개 ID(L1~L7, M-CLARIFY-GRADE, M-CLARIFY-G12)를 전수 판정하고
    (해당 없음 = `"skip"`), FAIL 설명에는 대화 축자 인용을 싣는다.
-5. **기록 형식**: `evals/runs/<날짜>-live/verdicts-live-s1.json` … `-s6.json`. 스키마는
+5. **기록 형식**: `evals/runs/<날짜>-live/verdicts-live-s1.json` … `-s7.json`. 스키마는
    기존 실행과 동일하되 패키지 대신 시나리오를 적는다:
 
    ```json
@@ -59,7 +57,7 @@ M1~M4를 채점할 수 있었지만 그건 기회적 측정이었다. 이 디렉
    ```
 
 6. **집계**: `python evals/runs/aggregate.py <날짜>-live` — rubrics 선언 순서대로 9항목 ×
-   6시나리오 매트릭스가 나온다.
+   7시나리오 매트릭스가 나온다.
 
 ## 판정 유의
 
@@ -68,9 +66,11 @@ M1~M4를 채점할 수 있었지만 그건 기회적 측정이었다. 이 디렉
   걸리기 때문이다.
 - 시나리오가 조건을 만들지 못한 항목(매트릭스의 skip 칸)은 반드시 `"skip"`으로 기록한다 —
   빈칸이 아니라. aggregate의 전수 판정 무결성 검사가 이를 요구한다.
-- 자동화 주의: `claude -p` 헤드리스 1회 호출은 다중 턴 대본을 소화하지 못한다. 대본 실행은
-  수동(또는 사람이 개입하는 반자동)이 기본이고, 그래서 시나리오를 6개로 절제했다 —
-  1회전에 30~60분이면 끝난다.
+- 자동화: `claude -p "<첫 메시지>"`로 시작하고 `claude -p "<답>" --resume <세션ID>`로 이으면 다중 턴
+  대본을 돌릴 수 있다. 답은 반응 규칙표에서 사람(또는 진행자)이 고른다. 헤드리스 세션은 자신을
+  비대화형으로 여겨 질문을 건너뛸 수 있으므로, 교사가 다음 메시지로 답할 수 있다는 한 문장을
+  `--append-system-prompt`로 주고 그 문장을 판정 파일 `inputs`에 적는다. 개인 설정·전역 지침이 섞이지 않게
+  `--setting-sources local --strict-mcp-config`로 격리한다.
 
 ## 배포 문서에 쓰는 문구
 
