@@ -81,11 +81,13 @@ def _task_keys(blocks) -> set[str]:
 
 
 def check_tier_tasks(docs: list[dict]) -> None:
-    """수준별 학습지(worksheet_group_*)와 teacher_plan이 같은 과제 키 집합을 참조하는지.
+    """수준별 학습지(worksheet_group_*)와 교사용 수업안(teacher_plan·lesson_plan)이 같은 과제 키
+    집합을 참조하는지.
     한 학습지가 과제를 빠뜨리거나 문서 고유 블록으로 다시 타이핑하면 세 수준이 어긋난다."""
     tiers = {str(d.get("id")): set().union(*[_task_keys(s.get("blocks"))
                                              for s in d.get("sections", [])] or [set()])
-             for d in docs if str(d.get("id", "")).startswith(("worksheet_group", "teacher_plan"))}
+             for d in docs if str(d.get("id", "")).startswith(
+                 ("worksheet_group", "teacher_plan", "lesson_plan"))}
     sheets = {k: v for k, v in tiers.items() if k.startswith("worksheet_group")}
     if len(sheets) < 2:
         return
@@ -97,7 +99,7 @@ def check_tier_tasks(docs: list[dict]) -> None:
     if bad:
         detail = "; ".join(f"{k}에 없음: {', '.join(v)}" for k, v in sorted(bad.items()))
         raise ValueError(f"수준별 문서의 공유 과제가 어긋남 — {detail} "
-                         "(모든 학습지와 teacher_plan이 같은 tN을 from_shared로 참조해야 함)")
+                         "(모든 학습지와 교사용 수업안이 같은 tN을 from_shared로 참조해야 함)")
 
 
 def doc_filenames(docs: list[dict]) -> list[str]:
