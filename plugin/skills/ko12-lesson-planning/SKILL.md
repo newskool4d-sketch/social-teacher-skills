@@ -291,7 +291,7 @@ demonstrates rigor. Headings use sentence case. Structure beats prose:
 because every part agrees with every other part:
 
 - The materials list and the phases agree exactly: every listed item is used by a named
-  phase, and every counted set matches its enumeration ("Picture cards, 18" lists 18 words).
+  phase, and every counted set matches its enumeration ("사진 카드 6장" lists 6 photos).
 - **Classroom-ready:** the lesson runs on what the teacher already holds. Every Materials
   item is a page this package ships, equipment the classroom has, or a sourced resource
   with its access path stated — exact title and source, a link when you could confirm one.
@@ -317,17 +317,17 @@ because every part agrees with every other part:
 
 **Reading level and workload.** Student-facing text reads at the students' reading level —
 which the teacher may state separately from the grade ("우리 반 중2는 읽기가 초5–6 수준이에요"
-means grade-8 content carried in sentences a 초5–6 reader can read: short sentences, everyday
+means 중2 content carried in sentences a 초5–6 reader can read: short sentences, everyday
 words, one instruction at a time). Size the student work to the
 class period: a typical student finishes the worksheet in the minutes its phase allows.
 Say "home language," not a specific language, and print translations only into a language
 the teacher has named.
 
 **Sentence supports** are plain text where students write: a starter to begin from
-("One central idea is…") or a fill-in frame with blanks sized for the student's handwriting.
+("자료 가에 따르면 …") or a fill-in frame with blanks sized for the student's handwriting.
 A support helps the student start, not answer — it never pre-fills what the task asks for.
 Place each one on the specific task whose writing move is hardest —
-never one bank copied across problems. K-2 students
+never one bank copied across problems. 초3–4 students
 and multilingual learners get a support on every task that asks for composed sentences.
 Tasks that take only a number, a single word, or a drawing need none.
 
@@ -356,8 +356,8 @@ Tasks that take only a number, a single word, or a drawing need none.
 - Teacher notes read as finished sentences. A predicted error names one specific wrong answer
   a real student would produce.
 - Verify every computation by working it — answer keys, worked examples, and any quantitative
-  chain the lesson builds on (an energy pyramid's levels, a ratio table's entries, a coin
-  total) produce the numbers the materials state.
+  chain the lesson builds on (a percentage change, a per-capita figure, the years between two
+  sources) produce the numbers the materials state.
 
 ### 5a. Write the complete `lesson.json` (same turn)
 
@@ -366,8 +366,8 @@ Write ONE `lesson.json` with two top-level keys: `shared` and `documents`.
 **`shared` is a content registry.** It always carries the lesson identity — `grade`,
 `subject`, `duration`, `standard_code`, `standard_text` (and `curriculum`,
 `prerequisite_standard` when applicable). Beyond that, register any content that
-appears on more than one page under a key you choose: a problem as `p1`, a source as
-`stamp_act_petition`, a data set as `prices_table`. A key's
+appears on more than one page under a key you choose: an analysis question as `q1`, a source
+as `source_a`, a data set as `population_table`. A key's
 value can be a string, a single block, a list of blocks, or a faceted object
 `{teacher: …, student: …, stimulus: [blocks]}`. On a **student** page, only the `student`
 facet (its `stimulus` blocks printed after it) renders — a `student` of `null` means nothing prints
@@ -376,7 +376,7 @@ both facets render: the teacher facet as plain script, then the student facet as
 "Students see" line, so the teacher reads their own script and the exact prompt
 students will work from. A teacher facet written as a list of strings renders one move per
 line — the glanceable form for any script with more than two moves — and since the student
-text prints right beside it, the script points to it ("read the story in the box aloud")
+text prints right beside it, the script points to it ("자료 가를 소리 내어 읽게 한다")
 rather than quoting it again. Apart from `standard` (which assembles `standard_code` +
 `standard_text` into the target-standard callout), key names carry no special rendering — a
 vocabulary list, a misconceptions table, an exit-ticket sort are blocks you compose yourself
@@ -391,15 +391,15 @@ Include at minimum:
   misconceptions, a `fill_table` for student notes, and the exit-ticket sort.
 - `id: "student_materials"` (`audience: "student"`) — for social studies and history the
   subject file decides, and its default is to include it (초3–4 as pictures plus one-line
-  answer spaces). Outside that default: **only when students hold a printed page.** A K-2 phonics or oral lesson may have none; a source-heavy lesson may have this AND
-  a separate `id: "source_packet"`. The subject file's *Student page layout* gives the
+  answer spaces). Outside that default: **only when students hold a printed page.** A fully oral
+  lesson may have none; a source-heavy lesson may have this AND a separate `id: "source_packet"`. The subject file's *Student page layout* gives the
   default skeleton; adapt it to the lesson. If the teacher asked for leveled/tiered student
   materials: use ids `worksheet_group_a` / `worksheet_group_b` / `worksheet_group_c`, titled
   가 모둠 / 나 모둠 / 다 모둠; which group is which level is stated only in teacher-facing
   documents (default 가 = 기초, 나 = 보통, 다 = 심화 — not fixed; follow the teacher if they
   want another mapping). Register every task all groups share once in `shared` as `t1`, `t2`,
   … and pull each into every worksheet and the lesson plan — the render stops when the
-  worksheets reference different `tN` sets or none. Student pages carry no level words
+  worksheets reference different `tN` sets or none, or the lesson plan leaves one out. Student pages carry no level words
   (수준·기초·심화·스캐폴드) and no labels on supports ("도움 있음", "필요하면 쓰세요").
   Never assign a group by disability, language background, or family circumstance — only by
   learning evidence from this unit. Never write a student's name, student number, diagnosis,
@@ -471,7 +471,7 @@ printed on it.
 | `cards` | 2–4 parallel items of roughly equal length — exit-ticket sort buckets, tier summaries. Never for long or unbalanced items; use a `list` for those. |
 | `table` (no `headers`) | Term/definition pairs, label/value reference rows. |
 | `table` / `data_table` with `headers` | Real tabular data with column labels (misconceptions, scaffolds, the data set students analyze). `display: "large"` renders cells in big centered type — a word grid young students point to and read. |
-| `fill_table` | An organizer students write into — observation log, comparison grid, evidence collector. `rows` as a count gives blank rows; `rows` as a list mixes filled and blank — `[["cap","cape"], [], []]` shows a worked first row, then write-in space, and `[["Shell", "", ""]]` gives a labeled row with blank cells students write in (say what goes in the blank — a ✓, yes/no, a word — in the instruction line above). |
+| `fill_table` | An organizer students write into — observation log, comparison grid, evidence collector. `rows` as a count gives blank rows; `rows` as a list mixes filled and blank — `[["1960", "4·19 혁명"], [], []]` shows a worked first row, then write-in space, and `[["누가 만들었나", "", ""]]` gives a labeled row with blank cells students write in (say what goes in the blank — a ✓, yes/no, a word — in the instruction line above). |
 | `number_line` | A drawn number line (`min`, `max`, `ticks`, optional `marks`). `ticks` omitted defaults to 10 evenly spaced segments; `ticks` is capped at 100; `ticks: 0` draws a bare line with only the `min`/`max` end labels and no tick marks, for students to partition themselves. |
 | `source_card` | A primary or secondary source excerpt students read: title/author/date + the excerpt text. |
 | `answer_box` | Writing space after a task. With no `height_pt` it sizes itself to the grade group (초1–2 200pt / 초3–4 150pt / 초5–6 130pt(줄노트) / 중 130pt / 고 116pt). Elementary boxes draw ruled handwriting lines; `ruled: true` draws lines at any grade — the surface for answers of composed sentences — and `ruled: false` gives open space for drawing or model-sketching. A task answered in a `fill_table` or on a `number_line` already has its surface. |
@@ -518,7 +518,7 @@ newest-first). If there is no `student_materials` document, say so plainly ("이
 활동 중심이라 학생 유인물이 없어요 — 학생들은 …로 활동합니다"). If the script errors, fix
 `lesson.json` as the error message says (malformed JSON, a `from_shared` key not
 registered in `shared`, a missing `audience` or one other than teacher/student, tiered
-worksheets whose `tN` sets differ or are empty, duplicate document ids,
+worksheets whose `tN` sets differ or are empty or a lesson plan missing one of them, duplicate document ids,
 a block `type` or callout `kind` outside the schema, a missing required field such as
 `text`/`items`/`rows`, a key the schema does not list — in a block, a card item, a
 `teacher`/`student`/`stimulus` value, a section, or a document — or an object where a string

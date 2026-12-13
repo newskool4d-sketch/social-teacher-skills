@@ -34,7 +34,7 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
 **두 서버의 차이 (실측):**
 - 초등에는 `get_transitions`가 없다 (중→고 전이는 중등 전용). 초등은 9종, 중등은 11종.
 - 초등 `search_standards` 결과의 요약 필드는 `summary`가 아니라 `focus`이지만, **사회과 레코드는
-  `focus`가 항상 빈 값이다**(실측 2026-08-29, repo 데이터 기준 — 라이브 MCP 응답에서 재확인) —
+  `focus`가 항상 빈 값이다**(실측 2026-08-29) —
   요약 필드에 의존하지 말고 코드·영역명이나 `get_standard`의 `officialText`로 확인한다. 초등
   `get_standard`에는 `subject` 파라미터가 없다.
 - ⚠ **초등 성취기준 원문은 조건부로 verbatim이다.** v0.5.0부터 `officialText`는 NCIC 고시
@@ -61,29 +61,24 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
   라우팅하며 `schoolLevel: "high"`로 지정한다(고등학교 공통 과목, `gradeBand: "10"`).
   `search_standards`로 범위를 좁힐 때의 `subject` 값은 `"통합사회1"`/`"통합사회2"`(중학교
   사회는 `"사회"`) — `get_standard`에는 넘기지 않는다(아래 성취기준 확정 절 참조).
-- **역사 라우팅**(v0.2 신규): 코드 `[9역NN-NN]`(실측)은 secondary로, `schoolLevel: "middle"`,
+- **역사 라우팅**: 코드 `[9역NN-NN]`(실측)은 secondary로, `schoolLevel: "middle"`,
   `gradeBand: "7-9"`(중학교 공통과목). 세계사·한국사 계열은 코드가 아니라 영역명(domain)으로만
-  갈린다(괄호 태그 없음). `search_standards`의 `subject` 값은
-  `"역사"`(subjectKorean 실측, 같은 문서 §2-1). §7 부록의 `get_standard("[9역01-01]")` 재구성
-  예시는 code만으로 호출됐다 — `subject` 파라미터 필요 여부는 이 이상으로 확인되지 않았다.
-- **한국사1·2 라우팅**(v0.2 신규): 코드 `[10한사1-NN-NN]`/`[10한사2-NN-NN]`(실측)은 secondary로,
-  `schoolLevel: "high"`, `gradeBand: "10"`(통합사회1·2와 같은 고교 공통과목 지위, 같은 문서
-  §2-2). `search_standards`의 `subject` 값은 `"한국사1"`/`"한국사2"`. §7 부록의
-  `get_standard("[10한사1-01-01]")` 재구성 예시도 code만으로 호출됐다.
-- **역사 선택과목 라우팅**(신규 3개): 코드 접두 `[12세사`(세계사)·`[12동역`(동아시아 역사 기행)·
+  갈린다(괄호 태그 없음). `search_standards`의 `subject` 값은 `"역사"`다.
+- **한국사1·2 라우팅**: 코드 `[10한사1-NN-NN]`/`[10한사2-NN-NN]`(실측)은 secondary로,
+  `schoolLevel: "high"`, `gradeBand: "10"`(통합사회1·2와 같은 고교 공통과목 지위).
+  `search_standards`의 `subject` 값은 `"한국사1"`/`"한국사2"`.
+- **역사 선택과목 라우팅**(3개): 코드 접두 `[12세사`(세계사)·`[12동역`(동아시아 역사 기행)·
   `[12역현`(역사로 탐구하는 현대 세계)(뒤에 `NN-NN`)는 모두 secondary로, `schoolLevel: "high"`,
   `gradeBand: "10-12"`(courseCategory는 각각 `general-elective`·`career-elective`·
-  `convergence-elective` — 저장소 학습맵 데이터 실측). `search_standards`의 `subject` 값은 과목명
-  그대로 — `"세계사"`·`"동아시아 역사 기행"`·`"역사로 탐구하는 현대 세계"`(subjectKorean 실측;
-  라이브 MCP 호출로는 확인하지 않았다). 세 과목은 선수관계·과목 관계가 0건, 나가는 전이가 0건이다
+  `convergence-elective`). `search_standards`의 `subject` 값은 과목명
+  그대로 — `"세계사"`·`"동아시아 역사 기행"`·`"역사로 탐구하는 현대 세계"`. 세 과목은 선수관계·과목 관계가 0건, 나가는 전이가 0건이다
   (들어오는 전이: 중 역사 → 세계사 1건 — 실측) —
   `references/history.md`의 '역사 선택과목별 조정' 절.
-- **사회 선택과목 라우팅**(v0.2 신규 12개 — 과목명은 `references/social.md` '사회 매핑' 절 표):
+- **사회 선택과목 라우팅**(12개 — 과목명은 `references/social.md` '사회 매핑' 절 표):
   코드 접두 `[12경제`·`[12국관`·`[12금융`·`[12법사`·`[12사탐`·`[12사문`·`[12정치`·`[12기지`·
   `[12도탐`·`[12세지`·`[12여지`·`[12한탐`(뒤에 `NN-NN`)는 모두 secondary로, `schoolLevel:
   "high"`, `gradeBand: "10-12"`. `search_standards`의 `subject` 값은 과목명 그대로(예:
-  `"정치"`, subjectKorean 실측). §7 부록의 `get_standard("[12정치01-01]")` 재구성 예시도
-  code만으로 호출됐다. 역사 선택과목은 위 '역사 선택과목 라우팅'을 따르고, 도덕과(현대사회와
+  `"정치"`). 역사 선택과목은 위 '역사 선택과목 라우팅'을 따르고, 도덕과(현대사회와
   윤리 등)는 범위 밖이다.
 
 ## 성취기준 확정 (모든 과목 공통)
@@ -92,8 +87,8 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
 
 - **코드가 주어진 경우** ("[9사(일사)01-01]", "9사(일사)01-01" 둘 다 수용): `get_standard(code,
   subject?)` 직행. 코드 공유 과목(12스문·12심독 계열 11개 등)은 `subject` 파라미터로 구분해야
-  하지만, **사회·통합사회1·2 코드는 이 목록에 없다 — `get_standard`는 코드만으로 유일하게
-  정해지므로 `subject`를 넘기지 않는다**(실측 2026-08-29, repo 데이터 기준 — 라이브 MCP 응답에서 재확인).
+  하지만, **이 스킬이 다루는 사회·역사 과목의 코드는 이 목록에 없다 — `get_standard`는 코드만으로
+  유일하게 정해지므로 `subject`를 넘기지 않는다**(실측 2026-12-13, 중등 서버 0.3.0).
   코드 형식이 안 맞아 실패하면 → 키워드 검색으로 폴백; 반환된 실제 `code` 값으로 형식을 확인해
   재시도.
 - **교사가 준 코드가 맞지 않을 때**: 코드가 조회되지 않거나, 조회한 원문이 교사가 말한 주제와
@@ -144,8 +139,8 @@ Learning Commons Knowledge Graph 호출 시퀀스를 한국 2022 개정 교육�
    섹션에 사용. 학습맵에 edge가 있는데 명시하지 않는 것은 치명적 실패다.
    ⚠ `depth: "all"` 응답은 `{topicId, direction, pathOrder: [{topicId, titleKorean, directEdges}, …]}`
    이며 최상위 `edges` 필드는 없다. `pathOrder`는 후위 순회라 **마지막 원소가 대상 주제 자신**이고,
-   직전 선수는 **끝에서 두 번째 원소**다 — 마지막 원소(자기 자신)를 선수로 인용하지 않는다(로컬
-   캐시 서버 v0.1.0 코드 기준 — 라이브 MCP 응답에서 재확인).
+   직전 선수는 **끝에서 두 번째 원소**다 — 마지막 원소(자기 자신)를 선수로 인용하지 않는다(실측
+   2026-12-13, 중등 서버 0.3.0).
    ⚠ **사회과는 공식 근거가 있는 선수 edge가 거의 없다**(secondary 사회 관련 topic 252건
    중 1건 — 실측). 나머지는 `pathOrder` 길이 1(대상 주제 자신뿐)로 반환되며, 이는 edge가 없다는
    뜻이다. 그 경우 훈련 지식으로 직전 선수 내용을
