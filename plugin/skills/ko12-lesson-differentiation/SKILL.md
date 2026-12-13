@@ -152,7 +152,7 @@ Step 2가 면제되지 않는다), 시나리오 C(원본 수업이 없다 — �
   `shared.standard_code` 끝에 ` (미확인)`을 붙인다(코드에 확신이 없으면 비운다). 기억으로
   떠올린 문장을 공식 원문처럼 싣지 않는다 — 과목 파일의 "원문 그대로" 규칙은 학습맵이
   돌려주었거나 교사가 준 문장에만 적용된다.
-- 교사용 수업안에 푸터를 넣는다:
+- 교사용 수업안에 푸터를 넣는다(그 문서의 `footer_note`):
   *"한국 교육과정 학습맵 미연결 상태에서 생성됨. 성취기준 코드와 문장은 공식 원문과 대조하지 않았습니다 — 국가교육과정정보센터(NCIC)에서 확인한 뒤 사용하세요. 예상되는 학생 생각은 일반적 모범 사례 기준."*
 - 채팅 전달 때 성취기준이 미확인이며 공식 문장을 붙여 주면 고칠 수 있다고 한 줄로 알린다.
 
@@ -314,7 +314,7 @@ JSON의 `shared` 블록에 **한 번만** 쓰고 각 문서는 `{"type": "from_s
      (특별 취급은 `standard` 하나뿐 — standard_code+standard_text를 조립한다)
    documents[]: {id: teacher_plan|worksheet_group_a|worksheet_group_b|worksheet_group_c,
                  audience: teacher|student (필수 — 없으면 렌더가 멈춘다), eyebrow, title, meta,
-                 sections[]: {heading, blocks[]}}
+                 sections[]: {heading, blocks[]}, footer_note?: string}
    ```
 
    <!-- shared:block-types — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
@@ -415,7 +415,7 @@ bash "$SKILL_DIR/scripts/render_all.sh" differentiation.json "$OUTPUT_DIR" [FORM
 한다(채팅은 최신이 위로 쌓인다). 스크립트가 오류를 내면 `differentiation.json`을
 오류 메시지대로 고치고(JSON 형식 오류, `shared`에 없는 `from_shared` 키, teacher/student가
 아닌 `audience`, 빠진 `audience`, 학습지 간 공유 과제 tN 불일치·누락, 문서 id 중복, 스키마에 없는 블록 `type`·콜아웃
-`kind`, `text`·`items`·`rows` 같은 필수 필드 누락, `sections`·`blocks` 키 오타, 문자열 자리에
+`kind`, `text`·`items`·`rows` 같은 필수 필드 누락, 스키마에 없는 키(블록·카드 항목·`teacher`/`student`/`stimulus`·섹션·문서), 문자열 자리에
 든 객체 — 메시지가 문서·섹션·블록 위치를 알려 준다) 다시 실행한다. 스크립트는 모든 문서가
 이 검사를 통과하기 전에는 파일을 쓰지 않는다. 스키마에 없는 블록 타입은 쓰지 않는다.
 

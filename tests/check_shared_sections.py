@@ -12,6 +12,7 @@
 으로 감싸 두고, 여기서 두 사본의 같은 이름 구간을 비교한다. 다음은 실패다:
   - 같은 이름 구간의 내용이 다름
   - 한쪽 사본에만 있는 이름, 같은 파일 안의 중복 이름, 열고 닫힘이 맞지 않는 표식
+  - 닫는 표식이 문장 중간에 놓임 — 문장의 뒷부분이 비교에서 빠져 사본끼리 갈라진다
   - 표식이 하나도 없음(검사가 조용히 아무것도 안 보는 상태)
 표준 라이브러리 전용.
 """
@@ -29,6 +30,8 @@ FILES = ("SKILL.md", "references/social.md", "references/history.md",
 # 걷어 낸 뒤 비교한다.
 OPEN = re.compile(r"^\s*<!-- shared:([a-z0-9-]+)\b.*-->\s*$")
 CLOSE = re.compile(r"^\s*<!-- /shared:([a-z0-9-]+) -->\s*$")
+# 구간의 마지막 줄은 문장·표·코드 펜스의 끝이어야 한다.
+COMPLETE = re.compile(r"[.)|`:]$")
 
 
 def sections(path: Path):
@@ -46,6 +49,9 @@ def sections(path: Path):
         elif m_close:
             if m_close.group(1) != cur:
                 raise ValueError(f"{path}:{no}: 닫는 표식 '{m_close.group(1)}'이 열린 '{cur}'과 다름")
+            last = next((b.rstrip() for b in reversed(buf) if b.strip()), "")
+            if not COMPLETE.search(last):
+                raise ValueError(f"{path}:{no}: '{cur}'이 문장 중간에서 닫힘 — …{last[-30:]}")
             out[cur], cur = textwrap.dedent("\n".join(buf)), None
         elif cur:
             buf.append(ln)

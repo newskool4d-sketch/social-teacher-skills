@@ -153,7 +153,7 @@ target-standard callout prints whatever `shared` holds.
   confident of it). Never present a recalled sentence as the 공식 원문, and do not let a
   subject file's "공식 원문 verbatim" rule override this — that rule applies only to text
   returned by the learning map or supplied by the teacher.
-- Add this footer to the lesson plan:
+- Add this footer to the lesson plan (the document's `footer_note`):
   *"한국 교육과정 학습맵 미연결 상태에서 생성됨. 성취기준 코드와 문장은 공식 원문과 대조하지 않았습니다 — 국가교육과정정보센터(NCIC)에서 확인한 뒤 사용하세요. 예상되는 학생 생각은 일반적 모범 사례 기준."*
 - In the chat delivery, say in one line that the standard is unverified and that pasting
   the official sentence lets you fix it.
@@ -383,7 +383,7 @@ vocabulary list, a misconceptions table, an exit-ticket sort are blocks you comp
 (see `references/example_lesson.json` for the patterns).
 
 **`documents[]` is where you compose each page.** Each entry is a full page:
-`{id, audience: teacher|student, eyebrow, title, meta?, theme?, sections[{heading, blocks[]}]}`.
+`{id, audience: teacher|student, eyebrow, title, meta?, theme?, sections[{heading, blocks[]}], footer_note?}`.
 Include at minimum:
 
 - `id: "lesson_plan"` (`audience: "teacher"`) — the subject file's section structure.
@@ -425,7 +425,8 @@ shared:
                       | {teacher: …, student: … or null, stimulus?: block[]}
   (only `standard` is special — it assembles standard_code+standard_text)
 documents[]: {id, audience: teacher|student (required — a missing one stops the render),
-              eyebrow, title, meta?, theme?, sections[]: {heading, color?, blocks[]}}
+              eyebrow, title, meta?, theme?, sections[]: {heading, color?, blocks[]},
+              footer_note?: string}
 ```
 
 <!-- shared:block-types — 두 스킬 사본이 같아야 한다(tests/check_shared_sections.py) -->
@@ -519,7 +520,8 @@ newest-first). If there is no `student_materials` document, say so plainly ("이
 registered in `shared`, a missing `audience` or one other than teacher/student, tiered
 worksheets whose `tN` sets differ or are empty, duplicate document ids,
 a block `type` or callout `kind` outside the schema, a missing required field such as
-`text`/`items`/`rows`, a misspelled `sections`/`blocks` key, or an object where a string
+`text`/`items`/`rows`, a key the schema does not list — in a block, a card item, a
+`teacher`/`student`/`stimulus` value, a section, or a document — or an object where a string
 belongs — the message names the document, section and block) and rerun. The script writes
 no file until every document passes this check, so a failed run never leaves a partial
 package.
