@@ -156,6 +156,9 @@ target-standard callout prints whatever `shared` holds.
   returned by the learning map or supplied by the teacher.
 - Add this footer to the lesson plan (the document's `footer_note`):
   *"한국 교육과정 학습맵 미연결 상태에서 생성됨. 성취기준 코드와 문장은 공식 원문과 대조하지 않았습니다 — 국가교육과정정보센터(NCIC)에서 확인한 뒤 사용하세요. 예상되는 학생 생각은 일반적 모범 사례 기준."*
+- Still write the lesson plan's `선수 학습 (추정)` note (subject file, *섹션 구조* 2). Without the map
+  it rests on your own knowledge, so name the concrete concept, keep the "(추정)" mark, and say the map
+  was not consulted — never that the map has no record.
 - In the chat delivery, say in one line that the standard is unverified and that pasting
   the official sentence lets you fix it.
 
