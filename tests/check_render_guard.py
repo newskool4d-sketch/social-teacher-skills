@@ -289,6 +289,66 @@ def main() -> int:
         checks["F11: 한글 재저장본의 행 안 셀 높이 불일치를 잡음"] = any(
             "셀 높이 불일치" in m for m in f11(hangul_app, cell=True))
 
+        # 품질 검사기 F4: 번호 붙은 제목과 인용문 속 번호("1. 법령을 위반하는 사항")는 목록이 아니다.
+        # 진짜 목록·과제 번호의 내어쓰기가 사라지면 계속 잡는다.
+        def numbered(d):
+            d["documents"][0]["sections"][-1]["heading"] = "1. 들어가기 — 전체 활동"
+            blocks(d).extend([
+                {"type": "source_card", "title": "조문", "excerpt": "다음 사항은 제외한다.\n1. 법령을 위반하는 사항\n2. 세금"},
+                {"type": "list", "ordered": True, "items": ["첫째 일", "둘째 일"]}])
+            sheet = next(x for x in d["documents"] if x["id"] == "student_materials")
+            sheet["sections"][-1]["blocks"].append({"type": "from_shared", "key": "q1", "label": "1"})
+        run(tmp, "f4", numbered, "hwpx")
+
+        def f4(flat=None, doc="lesson_plan"):
+            out = tmp / "f4.hwpx"
+            with zipfile.ZipFile(tmp / "f4" / f"{doc}.hwpx") as src, zipfile.ZipFile(out, "w") as dst:
+                for info in src.infolist():
+                    body = src.read(info.filename)
+                    if flat and info.filename == "Contents/header.xml":
+                        body = re.sub(rf'(<hh:paraPr id="{flat}".*?</hh:paraPr>)',
+                                      lambda m: re.sub(r'(<hc:(?:intent|left) value=")-?\d+', r"\g<1>0", m[1]),
+                                      body.decode("utf-8"), flags=re.S).encode("utf-8")
+                    dst.writestr(info.filename, body)
+            rep = Report(out)
+            with zipfile.ZipFile(out) as zf:
+                check_format(zf, rep)
+            return [m for m in rep.fails if m.startswith("F4")]
+        checks["F4: 번호 붙은 제목·인용문 속 번호는 통과"] = not f4()
+        checks["F4: 목록의 내어쓰기가 사라지면 잡음"] = bool(f4(flat=5))
+        checks["F4: 과제 번호의 내어쓰기가 사라지면 잡음"] = (
+            not f4(doc="student_materials") and bool(f4(flat=12, doc="student_materials")))
+
+        # 차별화 검사: 심화 모둠만 자료 한 종을 더 받을 수 있다(R7 '추가 자료와 교차 검증').
+        base_d = json.loads((ROOT / "pilot/middle-school/differentiation.json").read_text(encoding="utf-8"))
+        ddir = tmp / "diff"
+        ddir.mkdir()
+        (ddir / "d.json").write_text(json.dumps(base_d, ensure_ascii=False), encoding="utf-8")
+        subprocess.run([sys.executable, str(SCRIPTS / "render_documents.py"), str(ddir / "d.json"),
+                        "--outdir", str(ddir), "--formats", "html,txt"], capture_output=True)
+
+        def start_ok(extra, drop=False):
+            d = copy.deepcopy(base_d)
+            sheets = {x["id"]: x for x in d["documents"]}
+            for sheet, keys in extra.items():
+                for k in keys:
+                    d["shared"].setdefault(k, d["shared"]["source_a"])
+                    sheets[sheet]["sections"][-1]["blocks"].append({"type": "from_shared", "key": k})
+            if drop:
+                for s in sheets["worksheet_group_c"]["sections"]:
+                    s["blocks"] = [b for b in s["blocks"] if b.get("key") != "source_b"]
+            (ddir / "m.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(ROOT / "tests/check_differentiation.py"),
+                                str(ddir / "m.json"), str(ddir)], capture_output=True, text=True,
+                               encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+            return "출발점 ok" in r.stdout
+        checks["출발점: 같은 자료면 통과"] = start_ok({})
+        checks["출발점: 심화 모둠의 추가 자료 한 종은 통과"] = start_ok({"worksheet_group_c": ["source_x"]})
+        checks["출발점: 심화 모둠의 추가 자료 두 종은 잡음"] = not start_ok(
+            {"worksheet_group_c": ["source_x", "source_y"]})
+        checks["출발점: 기초 모둠의 추가 자료는 잡음"] = not start_ok({"worksheet_group_a": ["source_x"]})
+        checks["출발점: 심화 모둠에 공통 자료가 빠지면 잡음"] = not start_ok({}, drop=True)
+
         from lesson_common import ALIASES, BLOCK_TYPES, _BLOCK_KEYS
         checks["모든 블록 타입에 키 목록이 있음"] = (
             {ALIASES.get(t, t) for t in BLOCK_TYPES} == set(_BLOCK_KEYS))

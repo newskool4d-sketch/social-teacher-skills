@@ -250,10 +250,15 @@ def check_format(zf: zipfile.ZipFile, rep: Report):
         if used_styles <= {"0"}:
             rep.fail("F10", "모든 문단이 바탕글(0) — 제목 스타일을 참조하는 문단 없음")
 
-        # F4 — 목록 문단 내어쓰기
+        # F4 — 목록 문단 내어쓰기. 번호로 시작해도 제목("1. 들어가기")과 칸 안의 인용문(법 조문의
+        # "1. 법령을 위반하는 사항")은 목록이 아니다 — 렌더러는 목록과 과제 번호를 칸 밖에 쓴다.
         bad_list_pp = set()
+        in_cell = {id(p) for tc in _iter(root, "tc") for p in _iter(tc, "p")}
+        heading_ids = {sid for sid, st in styles.items() if "제목" in (st.get("name") or "")}
         for p in _iter(root, "p"):
             first_t = next((t.text or "" for t in _iter(p, "t")), "")
+            if re.match(r"^\d", first_t) and (id(p) in in_cell or p.get("styleIDRef") in heading_ids):
+                continue
             if re.match(r"^(•|□|\d{1,2}\.)\s", first_t):
                 pid = p.get("paraPrIDRef")
                 pp = para_prs.get(pid)
