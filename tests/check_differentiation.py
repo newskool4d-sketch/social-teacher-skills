@@ -9,7 +9,8 @@
   1. 문서 구성 — teacher_plan 1 + worksheet_group_a/b/c 3, audience가 맞게 적힘
   2. 렌더 무결성 — 네 문서의 html·txt가 나왔고 U+FFFD 없음
   3. 공유 과제 — 세 학습지와 teacher_plan이 같은 tN 집합을 from_shared로 참조(1개 이상)
-  4. 같은 출발점 — 세 학습지가 같은 사료·자료 키(source_*)와 같은 정리 문항 키를 끌어 씀
+  4. 같은 출발점 — 세 학습지가 같은 사료·자료 키(source_*)와 같은 정리 문항 키를 끌어 씀.
+     심화(worksheet_group_c)만 자료 한 종을 더 쓸 수 있다(R7 '추가 자료와 교차 검증')
   5. 시간 — teacher_plan의 phase_header minutes 합계 == shared.duration
   6. 교사용 내용 차단 — 학습지를 학생용으로 확장했을 때 teacher-note 콜아웃이 없음
   7. 성취기준 일치 — --lesson을 주면 그 수업의 standard_code·standard_text와 같음
@@ -106,11 +107,15 @@ def main():
                 {k for k in keys if k in ("exit_ticket", "anchor_task")})
     base = start(SHEETS[1])
     for s in SHEETS:
-        if start(s) != base:
+        sources, closing = start(s)
+        extra = sources - base[0] if s == "worksheet_group_c" else set()
+        if (sources - extra, closing) != base or len(extra) > 1:
             failures.append(f"[출발점] {s}의 자료·정리 문항 키가 나 모둠 학습지와 다름: "
                             f"{sorted(start(s)[0] | start(s)[1])}")
     if not any(f.startswith("[출발점]") for f in failures):
-        print("  출발점 ok: 세 학습지가 같은 자료·질문·정리 문항 키를 끌어 씀")
+        extra = start("worksheet_group_c")[0] - base[0]
+        print("  출발점 ok: 세 학습지가 같은 자료·질문·정리 문항 키를 끌어 씀"
+              + (f" (심화 추가 자료: {', '.join(extra)})" if extra else ""))
 
     # 5. 시간
     minutes = [b.get("minutes") for s in docs["teacher_plan"].get("sections", [])
