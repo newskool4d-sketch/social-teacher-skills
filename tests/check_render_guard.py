@@ -319,6 +319,25 @@ def main() -> int:
         checks["F4: 과제 번호의 내어쓰기가 사라지면 잡음"] = (
             not f4(doc="student_materials") and bool(f4(flat=12, doc="student_materials")))
 
+        # 번호가 다른 라벨과 합쳐진 문단("1. 학생에게 보이는 과제: …")도 번호 항목이다.
+        def merged(d):
+            d["shared"]["k_list"] = {"type": "list", "label": "찾을 것", "items": ["가", "나"]}
+            d["shared"]["k_fill"] = {"type": "fill_in", "label": "고른 말"}
+            d["shared"]["k_year"] = {"type": "labeled", "label": "2026. 7. 1. 시행", "text": "조문"}
+            blocks(d).extend([{"type": "from_shared", "key": "q1", "label": "1"},
+                              {"type": "from_shared", "key": "k_list", "label": "2"},
+                              {"type": "from_shared", "key": "k_fill", "label": "3"},
+                              {"type": "from_shared", "key": "k_year"}])
+        run(tmp, "f4m", merged, "hwpx")
+        with zipfile.ZipFile(tmp / "f4m" / "lesson_plan.hwpx") as zf:
+            sec = zf.read("Contents/section0.xml").decode("utf-8")
+        pr = {re.sub(r"<[^>]+>", "", body)[:8]: ref for ref, body in
+              re.findall(r'<hp:p paraPrIDRef="(\d+)"[^>]*>(.*?)</hp:p>', sec, re.S)}
+        hang = {k: v for k, v in pr.items() if re.match(r"[123]\. (학생에|찾을|고른)", k)}
+        checks["F4: 다른 라벨과 합쳐진 번호도 내어쓰기"] = (
+            len(hang) == 3 and set(hang.values()) == {"12"})
+        checks["F4: 날짜로 시작하는 라벨은 본문 그대로"] = pr.get("2026. 7.") == "0"
+
         # 차별화 검사: 심화 모둠만 자료 한 종을 더 받을 수 있다(R7 '추가 자료와 교차 검증').
         base_d = json.loads((ROOT / "pilot/middle-school/differentiation.json").read_text(encoding="utf-8"))
         ddir = tmp / "diff"

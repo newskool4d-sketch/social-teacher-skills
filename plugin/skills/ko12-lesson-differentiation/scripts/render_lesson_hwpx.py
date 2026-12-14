@@ -523,16 +523,19 @@ def emit_instructions(w, blk, theme):
     w.text_para(blk.get("text", ""), base=CH_BODY)
 
 
+def _label_pr(text: str) -> int:
+    """번호로 시작하는 라벨("1. ", "1. 학생에게 보이는 과제: ")은 번호 매긴 항목으로 조판된다 —
+    목록 내어쓰기를 준다(결함 F4). 글자 라벨("수업 흐름: ")과 날짜("2026. 7. 1.")는 본문 그대로 둔다."""
+    return PP_LIST_KEEP if re.match(r"\d{1,2}[a-z]?\.\s", text, re.IGNORECASE) else PP_BODY
+
+
 def emit_labeled(w, blk, theme):
     lbl = chrome_ko(label_text(blk))
     sep = label_sep(lbl)
     runs = [_run(f"{lbl}{sep} ", CH_BOLD)]
     body = _md_runs(blk.get("text", ""))
     runs += body[0]
-    # 번호 라벨("1. ")은 번호 매긴 항목으로 조판된다 — 목록 내어쓰기를 준다(결함 F4).
-    # 글자 라벨("수업 흐름: ")은 문단 머리말이므로 본문 그대로 둔다.
-    para_pr = PP_LIST_KEEP if sep == "." else PP_BODY
-    w.para(runs, para_pr,
+    w.para(runs, _label_pr(f"{lbl}{sep} "),
            est_pt=15.0 * max(1, -(-len(str(blk.get('text', ''))) // CHARS_EST)) + 7)
     for extra in body[1:]:
         w.para(extra, est_pt=16.0)
@@ -555,7 +558,8 @@ def emit_phase_header(w, blk, theme):
 
 def emit_list(w, blk, theme, *, checklist=False):
     if blk.get("label"):
-        w.para([_run(chrome_ko(label_text(blk)), CH_BOLD)], est_pt=18.0)
+        lbl = chrome_ko(label_text(blk))
+        w.para([_run(lbl, CH_BOLD)], _label_pr(lbl), est_pt=18.0)
     ordered = bool(blk.get("ordered"))
     for i, item in enumerate(blk.get("items", []), 1):
         prefix = f"{i}. " if ordered else ("□ " if checklist else "• ")
@@ -612,10 +616,11 @@ def emit_cards(w, blk, theme):
 def emit_fill_in(w, blk, theme):
     n = {"short": 12, "med": 28, "long": 60}.get(str(blk.get("size", "med")).lower(), 28)
     runs = []
-    if blk.get("label"):
-        runs.append(_run(chrome_ko(label_text(blk)) + ": ", CH_BOLD))
+    lbl = chrome_ko(label_text(blk))
+    if lbl:
+        runs.append(_run(lbl + ": ", CH_BOLD))
     runs.append(_run("_" * n, CH_BODY))
-    w.para(runs, est_pt=18.0)
+    w.para(runs, _label_pr(lbl), est_pt=18.0)
 
 
 def emit_group(w, blk, theme):
