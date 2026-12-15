@@ -262,7 +262,9 @@ code in any teacher-facing message. Say *"수업안이 준비됐어요 — 학�
 "마크다운 파일", and — when produced — "한글 문서" / "한글 파일". This
 applies to every turn: presenting artifacts, the satisfaction ask, revision summaries, and
 error messages (if generation fails, say the documents couldn't be created — not that a
-script or JSON failed).
+script or JSON failed). It covers every line of text the teacher sees, the short notes you write
+between steps included: write them in Korean plain language or not at all — never narrate your
+own steps in English (✗ *"Now the lesson-plan phase scripts."*).
 The finished documents go by their names too — "수업안", "학생 학습지", "관찰 기록표" — never by file name or
 extension (`lesson_plan.html`). When files cannot be attached in this conversation, give the folder
 location once and let the names do the rest: *"네 문서는 모두 이 폴더에 있어요. 인쇄는 웹 문서로 하시면
@@ -432,6 +434,8 @@ can be written inline.
 ```
 shared:
   grade, subject, duration, standard_code, standard_text          (required identity)
+  (duration is the period length in minutes as a number — 45, never "45" or "45분";
+   the phase_header minutes sum to it)
   curriculum?, prerequisite_standard?
   <any key you choose>: string
                       | block | block[]
@@ -586,8 +590,11 @@ End the turn with EXACTLY ONE closing message that does these things, in this or
 
 ### 5d. Revisions — one edit, every artifact stays in sync
 
-Make **targeted edits to `lesson.json`**, then re-render every document (instant). Rules that
-keep the artifacts consistent:
+Make **targeted edits to `lesson.json`**, then re-render every document (instant). The revision
+turn ends with the same closing as any output turn (5c, minus the first-delivery-only items): say what
+changed in each document, then ask — as a question — whether the teacher is satisfied with **every**
+document, not only the one the request named (✗ *"학습지를 살펴봐 주세요."* — no question, one document).
+Rules that keep the artifacts consistent:
 
 - If the change touches content registered in `shared` (a problem, a source, the exit ticket,
   vocabulary, look-fors, the phenomenon/context/numbers), edit it **in `shared`** — every
