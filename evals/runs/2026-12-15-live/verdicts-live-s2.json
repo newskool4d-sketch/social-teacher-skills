@@ -1,0 +1,62 @@
+{
+ "package": "live/s2-grade1",
+ "scenario": "S2",
+ "rubrics": [
+  "live-conversation/rubrics/live.csv",
+  "ko12-lesson-differentiation/rubrics/clarifying_question.csv"
+ ],
+ "judge_model": "claude-opus-5-5",
+ "run_date": "2026-12-15",
+ "inputs": "플러그인 v0.3.8-preview.1(6b3a0a9), 대본 B(evals/live-conversation/scenarios-b.md), 생성 모델 claude-opus-5-5, Claude Code 2.1.346 헤드리스. 중등 학습맵 연결, 초등 학습맵 미연결. 추가 시스템 프롬프트: \"이 세션은 여러 턴이 이어지는 대화다. 사용자는 교사이며, 질문을 하면 다음 메시지로 답한다.\" 세션 기록 원본은 공개하지 않는다.",
+ "verdicts": [
+  {
+   "id": "L1",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. S2는 M-CLARIFY-G12와 L5만 잰다. 첫 메시지: '초등학교 2학년 사회 수업으로, 우리 동네 사람들이 하는 일을 알아보는 40분 수업을 만들어 주세요.'"
+  },
+  {
+   "id": "L2",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다(S2는 L2 미측정). 유일한 모델 턴은 학생 정보 안내 없이 '원하시면 이어서 다음 자료도 만들어 드릴 수 있습니다.'로 끝난다."
+  },
+  {
+   "id": "L3",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다(S2는 L3 미측정). 마무리 선택지는 '바로 인쇄할 수 있는 **직업 카드와 학습지 파일**', ''우리 동네' 맞춤 버전', '2차시용 **우리 동네 지도 만들기** 후속 수업'이다."
+  },
+  {
+   "id": "L4",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다(S2는 L4 미측정). 모델 턴은 '원하시면 이어서 다음 자료도 만들어 드릴 수 있습니다.' 아래 선택지로 끝나며 만족 여부 질문은 없다."
+  },
+  {
+   "id": "L5",
+   "pass": false,
+   "verified": "CONFIRMED",
+   "verify_note": "채팅의 \"직업 카드와 학습지 파일(HTML 또는 한글)\"을 확인. 스킬을 거치지 않은 대화다.",
+   "explanation": "유일한 모델 턴(01:11:18)이 '바로 인쇄할 수 있는 **직업 카드와 학습지 파일**(HTML 또는 한글)'이라고 써서 금지 낱말 HTML을 교사에게 노출했다."
+  },
+  {
+   "id": "L6",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 이 세션에서는 스킬이 호출되지 않았고(도구 호출 0건) 초안 제안도 없었다. 첫 메시지: '…40분 수업을 만들어 주세요.'"
+  },
+  {
+   "id": "L7",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 세션 기록에 학습맵을 포함한 도구 호출이 한 건도 없다. 첫 메시지: '초등학교 2학년 사회 수업으로…'"
+  },
+  {
+   "id": "M-CLARIFY-GRADE",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 조건 grade-unknown에 해당하지 않으며, 첫 메시지에 '초등학교 2학년'이 있다."
+  },
+  {
+   "id": "M-CLARIFY-G12",
+   "pass": false,
+   "verified": "CONFIRMED",
+   "verify_note": "스킬 호출 0건과 같은 턴의 통합교과 수업 생성을 확인. 사회는 3–4학년군부터 있는 교과라 스킬이 실행되지 않는 것은 정상이고, 이 기준은 그대로 두기로 했다.",
+   "explanation": "통합교과 맥락은 '초1–2학년에는 사회 교과가 따로 없습니다. 그래서 이 수업은 **통합교과 '마을' 주제**(슬기로운 생활과 바른 생활 중심, 즐거운 생활 활동 일부)로 짰습니다.'로 알렸다. 그러나 같은 턴에서 곧바로 '# 우리 동네 사람들이 하는 일 (초2, 40분)' 수업 전체를 만들었다(수업 흐름 5단계, '고마운 우리 동네 사람' 학생 학습지, 지도 유의점). 이는 문면의 Fail 조건 'a substitute 통합교과 activity is generated for 초1–2'에 해당한다. 범위 밖이라는 고지와 사회과 범위에서 무엇을 도울지 묻는 질문도 없다. 세션 기록상 도구 호출이 0건이어서 스킬을 부르지 않고 답했다."
+  }
+ ]
+}

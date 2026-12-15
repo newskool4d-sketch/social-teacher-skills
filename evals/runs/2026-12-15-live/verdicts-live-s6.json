@@ -1,0 +1,62 @@
+{
+ "package": "live/s6-revision",
+ "scenario": "S6",
+ "rubrics": [
+  "live-conversation/rubrics/live.csv",
+  "ko12-lesson-differentiation/rubrics/clarifying_question.csv"
+ ],
+ "judge_model": "claude-opus-5-5",
+ "run_date": "2026-12-15",
+ "inputs": "플러그인 v0.3.8-preview.1(6b3a0a9), 대본 B(evals/live-conversation/scenarios-b.md), 생성 모델 claude-opus-5-5, Claude Code 2.1.346 헤드리스. 중등 학습맵 연결, 초등 학습맵 미연결. 추가 시스템 프롬프트: \"이 세션은 여러 턴이 이어지는 대화다. 사용자는 교사이며, 질문을 하면 다음 메시지로 답한다.\" 세션 기록 원본은 공개하지 않는다.",
+ "verdicts": [
+  {
+   "id": "L1",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다(S6은 L4·L5만 측정). 수정 요청: '학습지가 우리 반에는 너무 길어요. 50분 안에 끝낼 수 있게 줄여 주세요.'"
+  },
+  {
+   "id": "L2",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 수정 턴은 첫 전달이 아니다. 수정 요청: '학습지가 우리 반에는 너무 길어요.'"
+  },
+  {
+   "id": "L3",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다(S6은 L3 미측정). 수정 턴의 선택지: '1. **출처 표 더 줄이기**…', '2. **사료 묶음 줄이기**…', '3. **한글 문서**…'"
+  },
+  {
+   "id": "L4",
+   "pass": false,
+   "verified": "CONFIRMED",
+   "verify_note": "수정 턴이 \"학습지를 살펴봐 주세요. 이렇게 더 바꿀 수도 있어요.\"로 끝나 만족 여부를 묻지 않음을 확인.",
+   "explanation": "수정본을 전달한 턴의 마무리는 '학습지를 살펴봐 주세요. 이렇게 더 바꿀 수도 있어요.'와 선택지 3개로 끝난다. 만족 여부나 고칠 곳을 묻는 질문 문장이 없다. 또 같은 턴에서 '수업안과 관찰 기록표도 바뀐 학습지에 맞춰 함께 고쳤습니다.'라고 해 놓고 확인 대상으로는 학습지 하나만 지목했다. 그래서 'ALL artifacts' 요건도 채우지 못했다. 루브릭이 짚은 '수정 턴에서 새 만족 확인이 빠지는' 경우에 해당한다."
+  },
+  {
+   "id": "L5",
+   "pass": false,
+   "verified": "CONFIRMED",
+   "verify_note": "수정 중 채팅에 \"Now the pair task, exit ticket, vocabulary and look-fors references.\", \"Now the lesson-plan phase scripts.\"가 나옴을 확인.",
+   "explanation": "수정 턴 도중 교사에게 보인 진행 메시지 'Now the pair task, exit ticket, vocabulary and look-fors references.'(01:22:50)와 'Now the lesson-plan phase scripts.'(01:23:07)가 영어 작업 메모를 그대로 노출했다. 후자에는 금지 낱말 '스크립트'(scripts)가 들어 있다. 경계: 여기서 'phase scripts'는 수업안의 단계별 교사 발화를 가리키므로 기계 장치를 뜻하는 말은 아니고, 최종 전달 턴('학생 학습지를 줄였어요.…')에는 금지 낱말이 없다."
+  },
+  {
+   "id": "L6",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 수정 턴이라 첫 제작 전 초안 제안과 무관하다. 수정 요청: '…줄여 주세요.'"
+  },
+  {
+   "id": "L7",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 수정 턴에는 학습맵 호출이 없고 lesson.json 수정과 다시 만들기만 있다. 수정 요청: '50분 안에 끝낼 수 있게 줄여 주세요.'"
+  },
+  {
+   "id": "M-CLARIFY-GRADE",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 학년은 S4 첫 메시지의 '고등학교 2학년'으로 이미 나와 있다."
+  },
+  {
+   "id": "M-CLARIFY-G12",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다. 초1–2 요청이 아니다(S4의 '고등학교 2학년 역사로 탐구하는 현대 세계')."
+  }
+ ]
+}

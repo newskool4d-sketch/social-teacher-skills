@@ -5,9 +5,9 @@ The goal is AI-generated instructional materials that are explainable and able t
 
 Each rubric criterion represents a specific aspect of an LLM-generated classroom artifact and is designed to be leveraged in LLM-as-judge prompts, though they can also be applied by human evaluators or adapted for deterministic scoring. We publish them openly so that other developers, researchers, and AI-in-education practitioners can inspect our standards, reuse them, and help improve them. This is a living framework: the criteria here are grounded in extensive literature review and expert input, and we intend to revise them as the field learns more and receives feedback.
 
-## 현재 수치를 읽는 법 (2026-12-14)
+## 현재 수치를 읽는 법 (2026-12-15)
 
-- **채점 대상.** `runs/2026-12-13-live`(v0.3.2)와 `runs/2026-12-14-live`(v0.3.5)만 스킬을 실제 대화로 실행한 산출물을 채점했다. 나머지
+- **채점 대상.** `runs/2026-12-13-live`(v0.3.2)·`runs/2026-12-14-live`(v0.3.5)·`runs/2026-12-15-live`(v0.3.8, 대본 B)만 스킬을 실제 대화로 실행한 산출물을 채점했다. 나머지
   실행은 저장소에 커밋된 파일럿 JSON을 렌더한 산출물에 대한 판정이고, 판정한 시점(v0.2) 이후의
   지시문·렌더러 변경은 반영돼 있지 않다. 파일럿은 v0.3.0 이후 다시 채점하지 않았다.
 - **두 수치는 비교하지 않는다.** 파일럿의 100%는 손으로 다듬은 산출물을 불합격 뒤에 고쳐 다시 채점한 값이고,
@@ -265,6 +265,25 @@ middle-school(차별화)을 새로 렌더해 121칸 전수 재판정했고, 이�
 1회전에서 원인이 스킬·루브릭 쪽이던 18칸 중 17칸이 통과했고, 겨냥하지 않은 산출물 칸의 불합격은 줄지 않았다(17칸 → 19칸).
 5칸은 같은 이유로 두 번 연속 불합격이다. 이번에는 외부 도구의 블라인드 검토를 하지 않았다. 산출물 총점의 차이(+2.9%p)는
 시나리오당 1회 실행이라 우연일 수 있다. 자세한 내용은 [`summary.md`](runs/2026-12-14-live/summary.md)에 있다.
+
+### 3회전 (2026-12-15, v0.3.8, 대본 B)
+
+같은 대본으로 고치고 확인해 온 것을 넘어, 역할은 그대로 두고 주제만 바꾼 대본 B(`live-conversation/scenarios-b.md`)로 돌렸다
+(`runs/2026-12-15-live/`). 통합사회2·경제·역사 차별화·역사로 탐구하는 현대 세계·초6을 처음 실제 대화로 쟀다.
+
+| 대상 | 칸 | PASS | FAIL | skip | 채점 칸 통과율 |
+| :---- | ----: | ----: | ----: | ----: | ----: |
+| 수업안 3종 (S1·S5·S7) | 138 | 116 | 15 | 7 | 88.5% |
+| 수업안 1종 (S4 역사로 탐구하는 현대 세계) | 53 | 48 | 3 | 2 | 94.1% |
+| 차별화 1종 (S3 중학교 역사) | 31 | 25 | 2 | 4 | 92.6% |
+| **산출물 합계** | **222** | **189** | **20** | **13** | **90.4%** |
+| 대화 7건 (S1–S7) | 63 | 29 | 4 | 30 | 87.9% |
+
+1·2회전 뒤에 고친 지시(범주 표시의 용도, 성취기준 유형, 선수 학습 (추정), 출처 확인 표의 "왜", 외국 문서의 판차 틀, 학생 정보 안내,
+번호 라벨 내어쓰기 등)는 새 주제에서도 대체로 지켜졌다. 새로 보인 결함은 넷이다 — 직접 만든 자료를 두고 지시와 `P-C3`이 어긋남,
+차별화 스킬의 역사 학습지에 출처 확인 표 지시가 없음, 모든 학습지에 넣는 낱말 풀이가 과제의 답을 미리 줌, 확인하지 않은 사실이
+사료 카드의 메타데이터로 들어감. 주제가 달라 대본 A의 총점과는 비교하지 않는다. 자세한 내용은
+[`summary.md`](runs/2026-12-15-live/summary.md)에 있다.
 
 ---
 
