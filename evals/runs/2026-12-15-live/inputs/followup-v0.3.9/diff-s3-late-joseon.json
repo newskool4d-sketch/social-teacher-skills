@@ -1,0 +1,379 @@
+{
+  "theme": {"primary": "#7a4a2a"},
+  "shared": {
+    "subject": "역사",
+    "grade": "Grade 8 · 중학교 2학년",
+    "standard_code": "[9역12-02]",
+    "standard_text": "(미확인 — 공식 원문 아님) 조선 후기 문화에서 나타난 변화를 분석한다.",
+    "duration": 45,
+    "anchor_task": {
+      "type": "callout",
+      "kind": "student-task",
+      "label": "오늘의 질문",
+      "text": "조선 후기의 풍속화와 한글 소설은 서민의 삶과 문화가 어떻게 달라졌음을 보여 줄까?"
+    },
+    "source_a": {
+      "type": "callout",
+      "kind": "student-note",
+      "label": "사료 가 — 그림",
+      "text": "김홍도, 「씨름」(『단원 풍속도첩』 중, 국립중앙박물관 소장). 선생님이 화면으로 보여 줍니다."
+    },
+    "source_b": {
+      "type": "source_card",
+      "title": "사료 나 — 한글 소설 『홍길동전』의 한 대목",
+      "author": "작가 미상",
+      "date": "연대 미상",
+      "origin": "『홍길동전』 30장 경판본(위키문헌 전사본)을 수업안 작성자가 현대어로 재구성. 중간 생략은 …로 표시",
+      "excerpt": "길동이 점점 자라 여덟 살이 되자 총명함이 남달라 하나를 들으면 백을 알았다. 공은 길동을 더욱 아꼈으나, 본래 천하게 태어난 자식이라 길동이 아버지를 아버지라, 형을 형이라 부르면 곧 꾸짖어 못 하게 하였다. 길동은 열 살이 넘도록 감히 아버지와 형을 부르지 못하고, 종들까지 자기를 천하게 대하는 것을 뼈에 사무치게 원통해하였다.\n…\n공이 물었다. \"너는 무슨 흥이 있어 밤이 깊도록 잠을 자지 않느냐?\"\n길동이 공손히 대답하였다. \"소인이 마침 달빛을 즐기고 있었습니다. 하늘이 만물을 내실 때 오직 사람이 귀하다 하였으나, 소인에게는 귀함이 없으니 어찌 사람이라 하겠습니까?\"\n…\n길동이 두 번 절하고 아뢰었다. \"소인이 평생 서러운 것은, 대감의 기운을 받아 당당한 남자로 태어나 낳아 기르신 은혜가 깊은데도 아버지를 아버지라 못 하고 형을 형이라 못 하는 것입니다. 어찌 사람이라 하겠습니까?\"\n공은 다 듣고 마음이 아팠으나, 그 뜻을 달래 주면 길동이 방자해질까 걱정하여 크게 꾸짖었다. \"재상 집안에 천한 종이 낳은 자식이 너뿐이 아닌데, 네가 어찌 이토록 방자하냐. 앞으로 다시 이런 말을 하면 내 앞에 두지 않겠다.\"\n길동은 감히 한마디도 못 하고 엎드려 눈물만 흘렸다."
+    },
+    "vocabulary": {
+      "type": "table",
+      "rows": [
+        ["풍속화", "사람들이 살아가는 모습을 그린 그림"],
+        ["공 · 대감", "높은 벼슬아치를 높여 부르던 말(사료 나에서는 길동의 아버지)"],
+        ["소인", "윗사람 앞에서 자기를 낮추어 이르던 말"],
+        ["재상", "임금을 도와 나랏일을 맡던 높은 벼슬아치"],
+        ["종", "남의 집에 매여 일하던 신분이 낮은 사람"],
+        ["방자하다", "어려워하거나 삼가는 태도 없이 무례하다"]
+      ]
+    },
+    "sentence_frames": {
+      "type": "list",
+      "label": "다음 문장으로 시작할 수 있습니다:",
+      "items": [
+        "사료 가는 ____를 보여 준다. 그렇게 판단한 근거는 ____이다.",
+        "사료 나는 ____를 보여 준다. 그렇게 판단한 근거는 ____이다.",
+        "나는 ____라고 생각했는데 자료에서 ____를 보았다. 이제 나는 ____라고 생각한다."
+      ]
+    },
+    "provenance_table": {
+      "type": "fill_table",
+      "headers": ["묻는 것", "사료 가 (그림)", "사료 나 (소설)"],
+      "rows": [
+        ["누가 만들었나", "", ""],
+        ["언제 만들었나", "", ""],
+        ["왜 만들었을까", "", ""]
+      ],
+      "row_height_pt": 40
+    },
+    "t1": {
+      "teacher": "보이는 것(사실)과 짐작한 것(해석)이 섞이기 쉽다. 두 가지를 나누어 쓰는지 본다.",
+      "student": "사료 가에 그려진 사람들을 살펴보고, 누가 무엇을 하고 있는지 세 가지 이상 적으세요. 그다음 이 그림이 어떤 장면을 그리려 했는지 한 문장으로 쓰세요."
+    },
+    "t2": {
+      "teacher": "아버지를 '나쁜 사람'으로만 보는 판단이 나오기 쉽다. 아버지의 말에 담긴 집안과 사회의 규칙을 찾게 한다.",
+      "student": "사료 나에서 길동이 서러워하는 까닭과 아버지가 길동을 꾸짖는 까닭을 각각 찾고, 근거가 되는 구절을 옮겨 적으세요."
+    },
+    "t3": {
+      "teacher": "두 사료의 공통점(누구의 삶을 다루나)과 차이점(일상의 즐거움, 차별의 서러움)을 함께 보는지 확인한다.",
+      "student": "사료 가와 사료 나는 각각 어떤 사람들의 삶을 다루고 있나요? 두 사료를 견주어 보고, 조선 후기의 그림과 소설이 누구의 삶에 관심을 두었는지 쓰세요."
+    },
+    "t4": {
+      "teacher": "근거를 한 사료에서만 들거나, 사료와 상관없이 외운 지식으로 채우는지 본다.",
+      "student": "오늘의 질문에 답하는 글을 쓰세요. ① 수업 전에 생각한 조선 시대 사람들의 삶과 오늘 사료에서 본 것이 어떻게 다른지 한 문장으로 쓰세요. ② 조선 후기 서민의 삶과 문화가 어떻게 달라졌는지 주장을 쓰세요. ③ 사료 가와 사료 나에서 근거를 하나씩 들어 설명하세요."
+    },
+    "exit_ticket": {
+      "type": "callout",
+      "kind": "student-task",
+      "label": "정리 문항",
+      "text": "조선 후기 문화에서 달라진 점 한 가지를 쓰세요. 그리고 그것을 보여 주는 부분을 사료 가 또는 사료 나에서 정확히 짚어 쓰세요(그림의 어느 부분인지, 소설의 어느 구절인지)."
+    },
+    "anchor_activity": {
+      "type": "callout",
+      "kind": "student-task",
+      "label": "먼저 끝냈다면",
+      "text": "사료 가를 그린 사람이나 사료 나를 지은 사람에게 묻고 싶은 질문을 하나 쓰세요. 그 질문의 답을 알려면 어떤 자료가 더 있어야 할지도 쓰세요."
+    },
+    "reflect_prompt": {
+      "type": "callout",
+      "kind": "student-task",
+      "label": "되돌아보기",
+      "text": "아직 궁금한 것은 무엇인가요?"
+    },
+    "expected_thinking": {
+      "type": "table",
+      "headers": ["학생의 생각", "지속되는 이유", "교사의 대응"],
+      "rows": [
+        ["그림과 소설은 그때 모습을 그대로 옮긴 것이다", "사진과 영상에 익숙해 그림을 기록으로 받아들인다", "\"누가, 무엇을 보여 주려고 골랐을까?\"라고 되묻는다"],
+        ["조선 후기에는 신분 차별이 사라졌다", "'변화'를 '없어짐'으로 크게 일반화한다", "사료 나에서 아버지가 꾸짖는 구절을 다시 짚게 한다"],
+        ["사료 두 개로 모든 서민의 삶을 말할 수 있다", "사료가 대표하는 범위를 따지지 않는다", "\"이 사료가 말해 주지 못하는 사람은 누구일까?\"라고 묻는다"]
+      ]
+    }
+  },
+  "documents": [
+    {
+      "id": "teacher_plan",
+      "audience": "teacher",
+      "eyebrow": "중학교 2학년 역사 · [9역12-02] · 45분",
+      "title": "차별화 수업안: 풍속화와 한글 소설로 본 조선 후기 서민 문화",
+      "meta": "기초(가 모둠) · 보통(나 모둠) · 심화(다 모둠) — 같은 사료, 같은 질문, 지원만 다르게",
+      "sections": [
+        {
+          "heading": "성취기준과 차시 탐구 질문",
+          "blocks": [
+            {"type": "from_shared", "key": "standard"},
+            {"type": "from_shared", "key": "anchor_task"},
+            {"type": "paragraph", "text": "학생 정보: 보편적 설계 기본값을 적용했습니다. 세 수준 모두 낱말 풀이와 시작하는 문장을 넣었습니다."},
+            {"type": "callout", "kind": "teacher-note", "label": "유연한 편성", "text": "수준 배정은 이 수업의 증거로 바뀔 수 있습니다. 사료 읽기 단계 중간 확인 뒤에 다시 봅니다."}
+          ]
+        },
+        {
+          "heading": "학습 목표",
+          "blocks": [
+            {"type": "paragraph", "text": "풍속화와 한글 소설을 사료로 분석해 조선 후기 서민의 삶과 문화가 어떻게 달라졌는지 근거를 들어 설명한다. 이 과정에서 사료를 만든 사람과 목적을 따져 보는 태도를 기른다."}
+          ]
+        },
+        {
+          "heading": "3범주 지도",
+          "blocks": [
+            {"type": "table", "rows": [
+              ["지식·이해", "조선 후기 풍속화와 한글 소설에 나타난 서민 문화의 변화"],
+              ["과정·기능", "사료 분석형 — 두 사료에서 정보를 뽑아 해석하고 견주기"],
+              ["가치·태도", "사료의 출처와 목적을 따져 묻는 태도. 당대의 맥락에서 판단하기"],
+              ["선수 학습", "사료 어휘와 출처를 확인하는 습관(추정)"]
+            ]}
+          ]
+        },
+        {
+          "heading": "사료",
+          "blocks": [
+            {"type": "from_shared", "key": "source_a"},
+            {"type": "list", "label": "사료 가 준비(교사용)", "items": [
+              "그림은 학습지에 싣지 않는다. 수업 때 화면으로 크게 보여 준다.",
+              "구하는 곳: 국립중앙박물관 누리집이나 e뮤지엄에서 '김홍도 씨름' 검색",
+              "이용 조건(공공누리 유형)은 내려받을 때 확인한다.",
+              "출처 표의 '누가·언제' 칸은 교사가 말로 알려 준다: 김홍도, 조선 후기(18세기 후반, 확인 필요)."
+            ]},
+            {"type": "from_shared", "key": "source_b"},
+            {"type": "list", "label": "사료 나 준비(교사용)", "items": [
+              "원문은 위키문헌의 『홍길동전』(30장 경판본) 전사본에서 확인했다.",
+              "현대어로 옮기면서 주어와 판단의 강도는 바꾸지 않았다.",
+              "지은이는 허균이라는 설이 널리 알려져 있으나 논란이 있다(확인 필요). 학습지에는 '작가 미상'으로 둔다.",
+              "경판본은 서울에서 찍어 판 책(방각본)이다(확인 필요). '왜 만들었을까' 칸을 정리할 때 말로 보탠다."
+            ]},
+            {"type": "paragraph", "text": "왜 이 짝인가: 사료 가는 서민의 일상과 놀이를, 사료 나는 신분 차별에 대한 서러움을 보여 준다. 즐거움과 서러움이라는 두 얼굴을 견주는 것이 이 차시의 교차 검증거리다."}
+          ]
+        },
+        {
+          "heading": "수준 편성",
+          "blocks": [
+            {"type": "list", "items": [
+              "기초(가 모둠): 옛말·한자어에서 읽기가 멈추는 학생",
+              "보통(나 모둠): 정보는 뽑지만 사료와 주장을 잇는 데 도움이 필요한 학생",
+              "심화(다 모둠): 사료로 주장을 세우고 출처를 스스로 따지는 학생"
+            ]},
+            {"type": "paragraph", "text": "근거: 진단 자료 없음 — 기본 프로파일 적용(사료 어휘가 첫 관문이고, 출처를 따져 읽는 습관은 아직 자리 잡지 않았다고 가정)."},
+            {"type": "callout", "kind": "teacher-note", "label": "다시 보기", "text": "수준 배정은 바뀔 수 있습니다. 사료 읽기 단계의 중간 확인 결과로 모둠을 옮깁니다."}
+          ]
+        },
+        {
+          "heading": "1. 시대 질문 만나기 — 전체",
+          "blocks": [
+            {"type": "phase_header", "name": "시대 질문 만나기", "minutes": 5},
+            {"type": "list", "items": [
+              "\"조선 시대 사람들은 어떻게 살았을까?\"를 묻고 떠오르는 장면을 두세 명에게 듣는다.",
+              "그 답을 칠판 한쪽에 남긴다. 해석 구성 단계의 생각 비교 재료가 된다.",
+              "오늘의 질문을 함께 읽는다. 결론은 미리 말하지 않는다."
+            ]}
+          ]
+        },
+        {
+          "heading": "2. 사료 읽기 — 수준별",
+          "blocks": [
+            {"type": "phase_header", "name": "사료 읽기", "minutes": 15},
+            {"type": "paragraph", "text": "모든 학생: 사료 가를 화면에 띄우고, 같은 사료 나와 같은 질문으로 출처 표부터 채운다. 출처 표는 세 학습지가 같다."},
+            {"type": "from_shared", "key": "provenance_table"},
+            {"type": "from_shared", "key": "t1"},
+            {"type": "from_shared", "key": "t2"},
+            {"type": "table", "headers": ["", "기초(가 모둠)", "보통(나 모둠)", "심화(다 모둠)"], "rows": [
+              ["학생이 하는 일", "그림 살펴보기 발문으로 시작. 첫 칸이 채워진 표에 관찰을 적고, 사료 나는 인물별 표로 구절 찾기", "출처 표 다음 과제 1·2를 스스로 수행. 필요하면 낱말 풀이 참고", "과제 1·2를 수행하고 보이는 것과 짐작한 것을 나누어 쓰기"]
+            ]},
+            {"type": "callout", "kind": "teacher-note", "label": "예상되는 학생 생각과 개별 지도", "text": "기초: 그림을 사진처럼 받아들인다. \"화가는 왜 이 장면을 골랐을까?\"라고 묻는다. 보통: 아버지를 나쁜 사람으로만 본다. \"아버지는 무엇이 걱정됐을까?\"라고 묻는다. 심화: 두 사료로 모든 서민을 일반화한다. \"이 사료에 없는 사람은 누구일까?\"라고 묻는다."},
+            {"type": "callout", "kind": "teacher-note", "label": "중간 확인", "text": "과제 2가 끝나면 세 모둠의 표를 훑는다. 출처 표의 '왜' 칸이 비었거나 구절 없이 느낌만 적었으면 과제 3 전에 멈추고 \"어느 구절에서 그렇게 봤니?\"라고 묻는다."}
+          ]
+        },
+        {
+          "heading": "3. 교차 검증·맥락화 — 전체",
+          "blocks": [
+            {"type": "phase_header", "name": "교차 검증·맥락화", "minutes": 8},
+            {"type": "from_shared", "key": "t3"},
+            {"type": "list", "items": [
+              "짝과 함께 과제 3을 한 뒤 두세 짝의 답을 듣는다.",
+              "출처 표의 '왜' 칸을 함께 정리한다. 소설이 한글로 쓰여 책으로 팔렸다는 점을 말로 보탠다(확인 필요).",
+              "기초(가 모둠) 학습지에는 견주어 볼 것 두 줄이 적힌 표가 있다."
+            ]},
+            {"type": "callout", "kind": "teacher-note", "label": "하지 않을 것", "text": "아버지를 오늘의 기준으로 심판하게 두지 않는다. 그때 집안의 규칙과 걱정을 먼저 찾게 한다."}
+          ]
+        },
+        {
+          "heading": "4. 해석 구성 — 수준별",
+          "blocks": [
+            {"type": "phase_header", "name": "해석 구성", "minutes": 12},
+            {"type": "from_shared", "key": "t4"},
+            {"type": "table", "headers": ["", "기초(가 모둠)", "보통(나 모둠)", "심화(다 모둠)"], "rows": [
+              ["학생이 하는 일", "학습지 위쪽의 시작하는 문장을 골라 생각 비교와 주장 쓰기", "주장 하나와 두 사료의 근거를 스스로 구성", "과제 4 뒤 자기 주장에 가장 불리한 근거를 찾고 답하기"],
+              ["학습지 과제", "출처 표, 과제 1(그림 살펴보기 발문 + 첫 칸이 채워진 관찰 표), 과제 2(인물별 구절 표), 과제 3(견주어 볼 것 표), 과제 4, 정리 문항, 먼저 끝냈다면, 되돌아보기", "출처 표, 과제 1, 과제 2, 과제 3, 과제 4, 정리 문항, 먼저 끝냈다면, 되돌아보기", "출처 표, 과제 1, 과제 2, 과제 3, 과제 4, 더 나아가기(가장 불리한 근거 찾기, 그 근거에 답하기), 정리 문항, 먼저 끝냈다면, 되돌아보기"]
+            ]},
+            {"type": "callout", "kind": "teacher-note", "label": "예상되는 학생 생각과 개별 지도", "text": "기초: 주장 없이 사료 내용만 옮긴다. \"그래서 무엇이 달라졌다는 거야?\"라고 묻는다. 보통: '신분 차별이 사라졌다'고 쓴다. 사료 나의 꾸짖는 구절을 다시 짚게 한다. 심화: 불리한 근거를 무시한다. \"아버지의 말은 네 주장에 어떤 문제를 던질까?\"라고 묻는다."},
+            {"type": "from_shared", "key": "expected_thinking"}
+          ]
+        },
+        {
+          "heading": "5. 정리 문항 — 전체",
+          "blocks": [
+            {"type": "phase_header", "name": "정리 문항", "minutes": 5},
+            {"type": "from_shared", "key": "exit_ticket"}
+          ]
+        },
+        {
+          "heading": "형성 확인",
+          "blocks": [
+            {"type": "labeled", "label": "수업 중간 확인", "text": "과제 2 뒤 표를 훑는다. 구절 없이 느낌만 적었으면 과제 3 전에 멈추고 발문한다."},
+            {"type": "table", "headers": ["분류", "정리 문항에서 보이는 것"], "rows": [
+              ["이해함", "달라진 점을 쓰고, 그것을 보여 주는 그림의 부분이나 소설 구절을 정확히 짚는다"],
+              ["거의", "달라진 점은 쓰지만 사료의 어느 부분인지 밝히지 않는다"],
+              ["재지도 필요", "사료에서 근거를 찾아 달라진 점을 세우지 못한다"]
+            ]},
+            {"type": "paragraph", "text": "기준은 학생의 결론이 아니라 사료를 정확히 짚었는지, 사료와 주장이 이어지는지다."}
+          ]
+        },
+        {
+          "heading": "앵커 활동",
+          "blocks": [
+            {"type": "from_shared", "key": "anchor_activity"},
+            {"type": "paragraph", "text": "투입 시점: 과제 4를 마친 학생에게. 사료를 만든 사람과 목적을 묻는 출처 확인 기능을 다시 쓰게 한다."}
+          ]
+        },
+        {
+          "heading": "이 설계가 통하는 이유 (1)",
+          "blocks": [
+            {"type": "paragraph", "text": "기초 모둠은 과제 1에 발문과 표, 과제 2에 표 하나, 과제 3에 표 하나를 받고 과제 4는 받침 없이 쓴다. 관찰에서 주장으로 갈수록 지원이 줄어서, 마지막 해석은 학생 스스로 하게 된다."}
+          ]
+        },
+        {
+          "heading": "이 설계가 통하는 이유 (2)",
+          "blocks": [
+            {"type": "paragraph", "text": "세 모둠이 같은 출처 표로 시작한다. '누가·왜 만들었나'를 먼저 물으면 그림과 소설을 사실 기록으로 읽는 버릇이 꺾인다. 그래서 심화 모둠의 '가장 불리한 근거' 과제도 같은 출발점에서 자연스럽게 이어진다."}
+          ]
+        },
+        {
+          "heading": "다음 단계",
+          "blocks": [
+            {"type": "labeled", "label": "이해함", "text": "다음 차시에서 판소리·탈놀이 등 다른 서민 문화 사료로 같은 질문을 확장한다."},
+            {"type": "labeled", "label": "거의", "text": "소집단으로 모아 \"그 생각은 어느 구절에서 나왔니?\"를 짝끼리 묻는 연습을 5분 한다."},
+            {"type": "labeled", "label": "재지도 필요", "text": "사료 나의 한 문단만 다시 읽고 인물별 표를 함께 채운다. 어휘에서 계속 막히면 수업 밖 읽기 지원을 검토한다."}
+          ]
+        }
+      ],
+      "footer_note": "학습맵에서 성취기준 코드는 확인했으나, 연결이 끊겨 공식 원문은 받아 오지 못한 상태에서 생성됨. 성취기준 문장은 공식 원문과 대조하지 않았습니다 — 국가교육과정정보센터(NCIC)에서 확인한 뒤 사용하세요. 예상되는 학생 생각은 일반적 모범 사례 기준."
+    },
+    {
+      "id": "worksheet_group_a",
+      "audience": "student",
+      "eyebrow": "중학교 2학년 역사 · [9역12-02]",
+      "title": "가 모둠 — 풍속화와 한글 소설로 본 조선 후기",
+      "meta": "이름: ____________  모둠: ______",
+      "sections": [
+        {"heading": "오늘의 질문", "blocks": [{"type": "from_shared", "key": "anchor_task"}]},
+        {"heading": "낱말 풀이", "blocks": [{"type": "from_shared", "key": "vocabulary"}, {"type": "from_shared", "key": "sentence_frames"}]},
+        {"heading": "사료", "blocks": [{"type": "from_shared", "key": "source_a"}, {"type": "from_shared", "key": "source_b"}]},
+        {"heading": "사료를 만든 사람 알아보기", "blocks": [{"type": "from_shared", "key": "provenance_table"}]},
+        {
+          "heading": "사료 읽기",
+          "blocks": [
+            {"type": "h3", "text": "그림을 먼저 살펴보기"},
+            {"type": "paragraph", "text": "가운데에는 누가 있나요? 둘레의 사람들은 무엇을 하고 있나요? 옷차림이 다른 사람이 있나요?"},
+            {"type": "fill_table", "headers": ["그림 속 사람", "옷차림 · 자세 · 표정", "여기서 알 수 있는 것"], "rows": [["가운데에 있는 사람", "", ""], ["둘러앉은 사람", "", ""], ["그 밖의 사람", "", ""]], "row_height_pt": 40},
+            {"type": "from_shared", "key": "t1", "label": "1"},
+            {"type": "workspace", "size": "med"},
+            {"type": "fill_table", "headers": ["인물", "무엇을 말하나", "사료 나에서 찾은 구절"], "rows": [["길동", "", ""], ["아버지(공)", "", ""]], "row_height_pt": 50},
+            {"type": "from_shared", "key": "t2", "label": "2"},
+            {"type": "workspace", "size": "med"}
+          ]
+        },
+        {
+          "heading": "두 사료 견주기",
+          "blocks": [
+            {"type": "fill_table", "headers": ["견주어 볼 것", "사료 가", "사료 나"], "rows": [["주인공은 누구인가", "", ""], ["그 사람의 무엇을 보여 주나", "", ""]], "row_height_pt": 45},
+            {"type": "from_shared", "key": "t3", "label": "3"},
+            {"type": "workspace", "size": "med"}
+          ]
+        },
+        {
+          "heading": "내 생각 쓰기",
+          "blocks": [
+            {"type": "from_shared", "key": "t4", "label": "4"},
+            {"type": "workspace", "height_pt": 150}
+          ]
+        },
+        {"heading": "정리 문항", "blocks": [{"type": "from_shared", "key": "exit_ticket"}, {"type": "workspace", "height_pt": 130}]},
+        {"heading": "먼저 끝냈다면", "blocks": [{"type": "from_shared", "key": "anchor_activity"}, {"type": "workspace", "size": "small"}]},
+        {"heading": "되돌아보기", "blocks": [{"type": "from_shared", "key": "reflect_prompt"}, {"type": "workspace", "size": "small"}]}
+      ]
+    },
+    {
+      "id": "worksheet_group_b",
+      "audience": "student",
+      "eyebrow": "중학교 2학년 역사 · [9역12-02]",
+      "title": "나 모둠 — 풍속화와 한글 소설로 본 조선 후기",
+      "meta": "이름: ____________  모둠: ______",
+      "sections": [
+        {"heading": "오늘의 질문", "blocks": [{"type": "from_shared", "key": "anchor_task"}]},
+        {"heading": "낱말 풀이", "blocks": [{"type": "from_shared", "key": "vocabulary"}, {"type": "from_shared", "key": "sentence_frames"}]},
+        {"heading": "사료", "blocks": [{"type": "from_shared", "key": "source_a"}, {"type": "from_shared", "key": "source_b"}]},
+        {"heading": "사료를 만든 사람 알아보기", "blocks": [{"type": "from_shared", "key": "provenance_table"}]},
+        {
+          "heading": "사료 읽기",
+          "blocks": [
+            {"type": "from_shared", "key": "t1", "label": "1"},
+            {"type": "workspace", "size": "med"},
+            {"type": "from_shared", "key": "t2", "label": "2"},
+            {"type": "workspace", "size": "med"}
+          ]
+        },
+        {"heading": "두 사료 견주기", "blocks": [{"type": "from_shared", "key": "t3", "label": "3"}, {"type": "workspace", "size": "med"}]},
+        {"heading": "내 생각 쓰기", "blocks": [{"type": "from_shared", "key": "t4", "label": "4"}, {"type": "workspace", "height_pt": 150}]},
+        {"heading": "정리 문항", "blocks": [{"type": "from_shared", "key": "exit_ticket"}, {"type": "workspace", "height_pt": 130}]},
+        {"heading": "먼저 끝냈다면", "blocks": [{"type": "from_shared", "key": "anchor_activity"}, {"type": "workspace", "size": "small"}]},
+        {"heading": "되돌아보기", "blocks": [{"type": "from_shared", "key": "reflect_prompt"}, {"type": "workspace", "size": "small"}]}
+      ]
+    },
+    {
+      "id": "worksheet_group_c",
+      "audience": "student",
+      "eyebrow": "중학교 2학년 역사 · [9역12-02]",
+      "title": "다 모둠 — 풍속화와 한글 소설로 본 조선 후기",
+      "meta": "이름: ____________  모둠: ______",
+      "sections": [
+        {"heading": "오늘의 질문", "blocks": [{"type": "from_shared", "key": "anchor_task"}]},
+        {"heading": "낱말 풀이", "blocks": [{"type": "from_shared", "key": "vocabulary"}, {"type": "from_shared", "key": "sentence_frames"}]},
+        {"heading": "사료", "blocks": [{"type": "from_shared", "key": "source_a"}, {"type": "from_shared", "key": "source_b"}]},
+        {"heading": "사료를 만든 사람 알아보기", "blocks": [{"type": "from_shared", "key": "provenance_table"}]},
+        {
+          "heading": "사료 읽기",
+          "blocks": [
+            {"type": "from_shared", "key": "t1", "label": "1"},
+            {"type": "workspace", "size": "med"},
+            {"type": "from_shared", "key": "t2", "label": "2"},
+            {"type": "workspace", "size": "med"}
+          ]
+        },
+        {"heading": "두 사료 견주기", "blocks": [{"type": "from_shared", "key": "t3", "label": "3"}, {"type": "workspace", "size": "med"}]},
+        {"heading": "내 생각 쓰기", "blocks": [{"type": "from_shared", "key": "t4", "label": "4"}, {"type": "workspace", "height_pt": 150}]},
+        {
+          "heading": "더 나아가기",
+          "blocks": [
+            {"type": "list", "ordered": true, "items": [
+              "과제 4에서 쓴 내 주장에 가장 불리한 근거를 사료 가나 사료 나에서 하나 찾아 쓰세요.",
+              "그 근거를 보고도 내 주장이 그대로 설 수 있나요? 주장을 고쳐야 한다면 어떻게 고칠지 쓰세요."
+            ]},
+            {"type": "workspace", "height_pt": 110}
+          ]
+        },
+        {"heading": "정리 문항", "blocks": [{"type": "from_shared", "key": "exit_ticket"}, {"type": "workspace", "height_pt": 130}]},
+        {"heading": "먼저 끝냈다면", "blocks": [{"type": "from_shared", "key": "anchor_activity"}, {"type": "workspace", "size": "small"}]},
+        {"heading": "되돌아보기", "blocks": [{"type": "from_shared", "key": "reflect_prompt"}, {"type": "workspace", "size": "small"}]}
+      ]
+    }
+  ]
+}
