@@ -24,6 +24,7 @@ M1~M4를 채점할 수 있었지만 그건 기회적 측정이었다. 이 디렉
 |---|---|
 | [scenarios.md](scenarios.md) | 교사 역할 대본 7종 (S1 학년 미상 · S2 초1–2 특례 · S3 범위 미상 · S4 표준 마무리 · S5 학생 정보 제공 · S6 수정 턴 · S7 다른 학교급 학습맵만 연결) + 시나리오×항목 매트릭스 + 지시문 확인 항목 T1~T8 |
 | [scenarios-b.md](scenarios-b.md) | 대본 B — 같은 역할 7종을 새 주제로 바꾼 대본(3회전, 2026-12-15). 매트릭스는 대본 A와 같고, 지시문 확인 항목 T1~T11을 따로 둔다 |
+| [scenarios-c.md](scenarios-c.md) | 대본 C — 같은 역할 7종을 또 다른 주제로 바꾼 대본(4회전, 2026-12-15). 지시문 확인 항목 T1~T15 |
 | [rubrics/live.csv](rubrics/live.csv) | 라이브 전용 채점 항목 L1~L7 |
 | (기존) [../ko12-lesson-differentiation/rubrics/clarifying_question.csv](../ko12-lesson-differentiation/rubrics/clarifying_question.csv) | 조건부 확인 질문 2항목 — S1·S2가 조건을 만든다 |
 
