@@ -335,6 +335,9 @@ the teacher has named.
 **Sentence supports** are plain text where students write: a starter to begin from
 ("자료 가에 따르면 …") or a fill-in frame with blanks sized for the student's handwriting.
 A support helps the student start, not answer — it never pre-fills what the task asks for.
+A word list on a student page follows the same rule: it glosses words students need in order to read the
+sources, never the terms a task asks them to find, name, or explain — a task that asks for "the four
+principles" must not sit under a list that already names and defines them.
 Place each one on the specific task whose writing move is hardest —
 never one bank copied across problems. 초3–4 students
 and multilingual learners get a support on every task that asks for composed sentences.
