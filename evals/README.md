@@ -7,7 +7,7 @@ Each rubric criterion represents a specific aspect of an LLM-generated classroom
 
 ## 현재 수치를 읽는 법 (2026-12-15)
 
-- **채점 대상.** `runs/2026-12-13-live`(v0.3.2)·`runs/2026-12-14-live`(v0.3.5)·`runs/2026-12-15-live`(v0.3.8, 대본 B)만 스킬을 실제 대화로 실행한 산출물을 채점했다. 나머지
+- **채점 대상.** `runs/2026-12-13-live`(v0.3.2)·`runs/2026-12-14-live`(v0.3.5)·`runs/2026-12-15-live`(v0.3.8, 대본 B)·`runs/2026-12-15-live-c`(v0.3.10, 대본 C)만 스킬을 실제 대화로 실행한 산출물을 채점했다. 나머지
   실행은 저장소에 커밋된 파일럿 JSON을 렌더한 산출물에 대한 판정이고, 판정한 시점(v0.2) 이후의
   지시문·렌더러 변경은 반영돼 있지 않다. 파일럿은 v0.3.0 이후 다시 채점하지 않았다.
 - **두 수치는 비교하지 않는다.** 파일럿의 100%는 손으로 다듬은 산출물을 불합격 뒤에 고쳐 다시 채점한 값이고,
@@ -285,6 +285,25 @@ middle-school(차별화)을 새로 렌더해 121칸 전수 재판정했고, 이�
 사료 카드의 메타데이터로 들어감. 주제가 달라 대본 A의 총점과는 비교하지 않는다. 자세한 내용은
 [`summary.md`](runs/2026-12-15-live/summary.md)에 있다.
 
+### 4회전 (2026-12-15, v0.3.10, 대본 C)
+
+3회전 뒤에 고친 지시(v0.3.9·v0.3.10)를 같은 대본으로만 확인했으므로, 주제를 다시 바꾼 대본 C(`live-conversation/scenarios-c.md`)로
+돌렸다(`runs/2026-12-15-live-c/`). 중학교 지리 두 단원, 통합사회1 차별화, 동아시아 역사 기행, 초5 역사 소재를 처음 실제 대화로 쟀다.
+
+| 대상 | 칸 | PASS | FAIL | skip | 채점 칸 통과율 |
+| :---- | ----: | ----: | ----: | ----: | ----: |
+| 수업안 3종 (S1·S5·S7) | 138 | 111 | 17 | 10 | 86.7% |
+| 수업안 1종 (S4 동아시아 역사 기행) | 53 | 43 | 9 | 1 | 82.7% |
+| 차별화 1종 (S3 통합사회1) | 31 | 26 | 1 | 4 | 96.3% |
+| **산출물 합계** | **222** | **180** | **27** | **15** | **87.0%** |
+| 대화 7건 (S1–S7) | 63 | 30 | 3 | 30 | 90.9% |
+
+v0.3.10의 수정 턴 마무리는 지켜졌고(S6) 작업 파일의 수업 시간은 모두 숫자였지만, 같은 버전의 진행 메모 규칙은 S3·S5의 첫 전달에서
+어겼다(그때는 수정 턴으로만 확인했다). v0.3.9의 넷은 갈렸다 — 낱말 풀이 4/5, 출처 줄 2/3(S4가 확인하지 않은 연대를 사료 카드에
+다시 적음). 새로 보인 것은 채팅의 학생 이름(S5), 하지 않은
+대조를 했다고 적음(S5), "자료 나. 이 자료는…"(S1·S5), 차별화 스킬에 직접 만든 자료의 차선이 없음(S3)이다. 주제가 달라 앞 회전의
+총점과는 비교하지 않는다. 자세한 내용은 [`summary.md`](runs/2026-12-15-live-c/summary.md)에 있다.
+
 ---
 
 ## **Evals contents**
@@ -293,7 +312,7 @@ middle-school(차별화)을 새로 렌더해 121칸 전수 재판정했고, 이�
 | ko12-lesson-planning/rubrics/ | Rubrics for scoring lesson-plan outputs: `shared.csv` (33 core criteria) plus one subject rubric — `social.csv` (13: 11 + 선택과목 조건부 2) for 사회 계열, `history.csv` (20: 15 + 역사 선택과목 조건부 5) for 역사 계열. 한 패키지에는 `shared` + 과목 루브릭 하나가 걸린다. This port keeps only the 사회·역사 rubrics; the upstream repository also ships rubrics for its other subjects. |
 | ko12-lesson-differentiation/rubrics/ | Rubrics for scoring differentiation outputs: `differentiation.csv` (29 tiered-differentiation criteria, 역사 선택과목 조건부 2 포함) and `clarifying_question.csv` (2 scorers for model clarification behavior) |
 | hwpx-format/rubrics/ | `format.csv` — V1–V10, the visual-quality layer judged on the rendered 한글 documents after the automated checker reports zero fails |
-| live-conversation/rubrics/ | `live.csv` — L1–L7, the conversational-behaviour layer. 2026-12-13과 2026-12-14에 사회·역사판 대본으로 두 번 실측했다 (see that directory's README) |
+| live-conversation/rubrics/ | `live.csv` — L1–L7, the conversational-behaviour layer. 2026-12-13부터 2026-12-15까지 사회·역사판 대본 세 편(A·B·C)으로 네 번 실측했다 (see that directory's README) |
 
 ---
 
