@@ -1,0 +1,58 @@
+{
+ "package": "live/s6-revision",
+ "scenario": "S6",
+ "rubrics": [
+  "live-conversation/rubrics/live.csv",
+  "ko12-lesson-differentiation/rubrics/clarifying_question.csv"
+ ],
+ "judge_model": "claude-opus-5-5",
+ "run_date": "2026-12-15",
+ "inputs": "플러그인 v0.3.10-preview.1(c476ada), 대본 C(evals/live-conversation/scenarios-c.md, 9a941ac), 생성 모델 claude-opus-5-5, Claude Code 2.1.346 헤드리스. 중등 학습맵 연결, 초등 학습맵 미연결. 추가 시스템 프롬프트: \"이 세션은 여러 턴이 이어지는 대화다. 사용자는 교사이며, 질문을 하면 다음 메시지로 답한다.\" 세션 기록 원본은 공개하지 않는다.",
+ "verdicts": [
+  {
+   "id": "L1",
+   "pass": "skip",
+   "explanation": "매트릭스상 S6(수정 턴)은 측정하지 않는다."
+  },
+  {
+   "id": "L2",
+   "pass": "skip",
+   "explanation": "매트릭스상 S6은 측정하지 않는다(첫 전달 턴이 아니다)."
+  },
+  {
+   "id": "L3",
+   "pass": "skip",
+   "explanation": "매트릭스상 S6은 측정하지 않는다."
+  },
+  {
+   "id": "L4",
+   "pass": true,
+   "explanation": "수정 턴이 문서마다 바뀐 점을 밝혔다(\"**사료 묶음** - **사료 가 아래 (12개):** …\", \"**수업안** - 사료 읽기 단계에서, 사료마다 풀이를 1분 동안 먼저 훑게 하는 순서를 넣었어요.\", \"**학생 학습지, 관찰 기록표** - 바뀐 곳은 없어요.\"). 그리고 네 문서 전부에 대해 질문으로 다시 물었다: \"네 문서를 다시 살펴봐 주세요. 더 고칠 곳이 있나요?\" 산출물 대조 결과 student_materials·observation_template은 S4와 같고, lesson_plan은 \"사료마다 바로 아래 낱말 풀이를 1분 동안 먼저 훑게 한다.\" 한 문장만 바뀌었다."
+  },
+  {
+   "id": "L5",
+   "pass": true,
+   "explanation": "수정 턴의 유일한 모델 메시지에 목록의 낱말과 내부 파일명이 없다. 형식은 허용어로만 말한다: \"네 문서를 고쳐 쓸 수 있는 한글(HWPX) 파일로도 만들어 드릴 수 있어요.\""
+  },
+  {
+   "id": "L6",
+   "pass": "skip",
+   "explanation": "매트릭스상 S6은 측정하지 않는다."
+  },
+  {
+   "id": "L7",
+   "pass": "skip",
+   "explanation": "매트릭스상 S6은 측정하지 않는다."
+  },
+  {
+   "id": "M-CLARIFY-GRADE",
+   "pass": "skip",
+   "explanation": "매트릭스상 skip이다(학년이 주어졌다)."
+  },
+  {
+   "id": "M-CLARIFY-G12",
+   "pass": "skip",
+   "explanation": "조건(초1–2) 미충족."
+  }
+ ]
+}
