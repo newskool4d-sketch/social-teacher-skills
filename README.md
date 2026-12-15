@@ -1,6 +1,6 @@
 # social-teacher-skills
 
-**한국 2022 개정 교육과정 기반 사회·역사 수업 설계 Claude 스킬 (v0.3.7-preview.1)**
+**한국 2022 개정 교육과정 기반 사회·역사 수업 설계 Claude 스킬 (v0.3.8-preview.1)**
 
 Anthropic의 [k12-teacher-skills](https://github.com/anthropics/k12-teacher-skills)를 한국
 초·중등 체제로 이식한 [science-teacher-skills](https://github.com/raphysicst-create/science-teacher-skills)
