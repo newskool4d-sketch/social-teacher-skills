@@ -557,10 +557,14 @@ End the turn with EXACTLY ONE closing message that does these things, in this or
    the package.
 2. **Learner support (first delivery turn only).** In the chat message itself — a line printed in
    the lesson plan does not count:
-   - The teacher gave no student specifics (or said there is nothing special): say that the materials
+   - You did not ask about the students and the teacher gave no specifics: say that the materials
      use 보편적 학습 설계 defaults, name one or two that are really in these documents, and invite
      specifics — e.g. *"따로 말씀하신 학생 정보가 없어서 모두의 학습지에 낱말 풀이와 문장 틀을 넣었어요. 한국어
-     지원이 필요한 학생이나 개별화교육계획, 진단 자료가 있으면 이름 없이 알려 주세요."*
+     지원이 필요한 학생이나 개별화교육계획, 진단 자료가 있으면 이름 없이 알려 주세요."* A deferral
+     ("알아서 해 주세요") is not an answer — this case applies.
+   - You asked before generating and the teacher said there is nothing special: do not ask again. Name
+     the supports that are really in these documents in one line — e.g. *"특별한 건 없다고 하셔서 모두의
+     학습지에 낱말 풀이와 문장 틀을 넣었어요."*
    - The teacher gave specifics: say concretely how the materials reflect them, without repeating a
      name or diagnosis. The general sentence above does not stand in for this.
 3. Asks whether the teacher is satisfied with **every artifact produced** or wants changes —
